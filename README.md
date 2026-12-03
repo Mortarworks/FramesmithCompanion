@@ -1,27 +1,79 @@
 # Framesmith Companion
 
-The Windows side of [Framesmith](https://github.com/Mortarworks/Framesmith), the in-game addon UI designer for WoW Forever.
+The Windows side of [Framesmith](https://github.com/Mortarworks/Framesmith), the in-game addon UI designer for WoW Forever. It turns what you export in game into real addon files, sends designs you edit outside the game back in, and opens your addon in your code editor.
 
-- **Exports**: in game you Export and pick "Save for the Windows companion", then /reload. The companion reads Framesmith's saved data and writes the addon into your `Interface\AddOns` folder. Old files get backed up first.
-- **Watching**: change an exported addon's `Design.lua` outside the game and a little pop-up asks if it should go back to Framesmith. After /reload, Framesmith asks what to do with it.
-- **Your editor**: open a written addon in VS Code, Cursor, VSCodium, Windsurf, Zed, Sublime Text, Notepad++ or any editor you pick. It can open by itself after writing too.
-- **Updates**: tells you when Framesmith or the companion has a new version, and can update itself.
+## What it does
+
+### Exports tab
+- In game you Export, pick "Save for the Windows companion", then /reload. The companion reads Framesmith's saved data and lists every saved export (folder, project, what kind, when, which files).
+- **Write to AddOns** writes the addon into your `Interface\AddOns` folder. Files that are already there get backed up first.
+- **Save .lua as...** saves the code wherever you want instead.
+- **Write new exports by themselves**: new exports get written as soon as they show up. It remembers what it already wrote, so starting the companion doesn't rewrite everything.
+- **Open AddOns folder** and **Refresh**.
+- It finds the game by itself. If it can't, or you have more than one install, point it at your SavedVariables file and AddOns folder with Browse.
+
+### Your code editor
+- Finds the popular editors on your PC: VS Code, VS Code Insiders, Cursor, Windsurf, VSCodium, Zed, Sublime Text, Notepad++ and Notepad. Pick one from the list, or **Other...** for any editor .exe.
+- **Open in editor** opens the written addon folder. Editors that can't open folders get the addon's main .lua.
+- **Open the addon in my editor after writing it**, if you want that.
+- No VS Code? There's a **Get VS Code (free)** button. Seriously, it's a beast for Lua.
+
+### Watching tab
+- Watches your exported addons' `Design.lua`. Change one outside the game (by hand, or with another tool) and a little corner pop-up asks if it should go back to Framesmith.
+- Per addon you can set it to always send or to ask first. **Send to Framesmith now**, **Open Design.lua** and **Look again** are there too.
+- Sent designs go to Framesmith's `Inbox.lua`. After /reload Framesmith asks what to do: update the project (you can undo it), open it as a new project, look at it in the code window, or leave it.
+- **Keep watching from the tray when I close this window**: closing the window keeps it running in the tray.
+
+### About tab and updates
+- Shows your companion and Framesmith versions next to the newest ones out.
+- **Check for updates**: when it starts, then every 6 hours. It only asks GitHub for the newest releases of Framesmith and the companion. Nothing about you gets sent.
+- When something's newer a gold bar shows up: **Open CurseForge** for the addon, **Update the companion** for the app (or Later).
+- **Update the companion by itself**: downloads the new exe straight from this repo's GitHub releases, checks its size, its SHA-256 against the release, and that it really is the companion, then swaps it in and restarts. If anything doesn't check out it keeps the one you have.
+- Both of those are on by default and you can turn either off.
+
+### Safe by design
+- Saved data and designs are read as plain table text. Nothing in them is ever run.
+- Downloads only come from github.com, from this repo's own releases.
 
 ## Getting it
 
-Grab `Framesmith-Companion.exe` from [Releases](https://github.com/Mortarworks/FramesmithCompanion/releases) and run it. It's one file and doesn't need an installer. It finds the game by itself (or you can point it at your folders).
+Grab `Framesmith-Companion.exe` from [Releases](https://github.com/Mortarworks/FramesmithCompanion/releases) and run it. One file, no installer. Settings live in `%APPDATA%\Framesmith Companion\settings.txt`.
+
+## Command line
+
+For scripts and tests. Every one takes `--report <out.txt>` to write its result to a file.
+
+| Switch | What it does |
+| --- | --- |
+| `--list <Framesmith.lua>` | Lists the exports in a saved data file |
+| `--write <Framesmith.lua> <AddOns folder> <export folder>` | Writes one export |
+| `--send <AddOns folder> <addon folder>` | Sends an addon's Design.lua to Framesmith's inbox |
+| `--editors` | Lists the code editors it found |
+| `--version` | Prints the companion's version |
+| `--compare <a> <b>` | Compares two versions (-1, 0 or 1) |
+| `--check` | Asks GitHub for the newest addon and companion now |
+| `--release <release.json> [--addon x.y.z] [--companion x.y.z]` | Reads a saved GitHub release answer, says what's newer |
+| `--url-ok <url>` | Says whether a download link would be allowed |
+| `--self-update [--target <exe>]` | Checks, downloads, verifies and swaps in one go |
+| `--verify <exe> <release.json>` | Checks a downloaded exe (size, SHA-256, `--version`) |
+| `--install <new exe> [--target <exe>]` | Just the swap, no restart |
+| `--cleanup [--target <exe>]` | Deletes leftover `.old` files from an update |
+
+`--tray` starts it hidden in the tray.
 
 ## Building
 
-Only Windows is needed: it uses the C# compiler and WPF that ship with Windows (.NET Framework 4).
+Only Windows is needed: it uses the C# compiler and WPF that ship with Windows (.NET Framework 4). No downloads, no NuGet.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-The exe lands in `bin\`. `tests\run-update.ps1` tests the update side (expect `problems: 0`).
+The exe lands in `bin\`. The version comes from `VERSION` (or `-Version x.y.z`). `tests\run-update.ps1` tests the update side and the command line (expect `problems: 0`).
 
-Releases: push a `v*` tag and the workflow builds it and attaches the exe to a GitHub release.
+Code is split by part: `src\*.cs` (Companion.Exports, .Editor, .Watching and .Updates for the tabs; Updates, Editors, Exports, Inbox, Game, Prefs, LuaReader for the work) and the window layouts in `src\Ui\*.xaml`.
+
+Releases: push a `v*` tag. The workflow builds on Windows, runs the tests and attaches the exe to a GitHub release, with the notes from CHANGELOG.md.
 
 ## License
 
