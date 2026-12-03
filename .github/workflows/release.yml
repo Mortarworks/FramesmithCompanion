@@ -35,6 +35,8 @@ jobs:
       - name: Release
         shell: powershell
         run: |
+          # gh writes notes to stderr; Actions' "Stop" would turn those into failures. Exit codes are checked by hand.
+          $ErrorActionPreference = 'Continue'
           $ver = $env:TAG -replace '^v', ''
           $lines = Get-Content CHANGELOG.md
           $notes = @(); $in = $false
@@ -45,8 +47,8 @@ jobs:
           if (-not ($notes -join '').Trim()) { $notes = @("Framesmith Companion $ver") }
           [IO.File]::WriteAllText("notes.md", ($notes -join "`n").Trim())
           Copy-Item "bin/Framesmith Companion.exe" "Framesmith-Companion.exe"
-          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -ne 0) {
+          $have = @(gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName --jq '.[].tagName')
+          if ($have -notcontains $env:TAG) {
             gh release create $env:TAG --repo $env:GITHUB_REPOSITORY --title "Framesmith Companion $ver" --notes-file notes.md
             if ($LASTEXITCODE -ne 0) { throw "couldn't make the release" }
           }
