@@ -1,0 +1,54 @@
+# Framesmith by generalwrex. Created 2026-12-02.
+# Read the LICENSE file before using any of this code.
+#
+# Builds Framesmith Companion and puts it on a GitHub release whenever a version tag is pushed,
+# e.g.  git tag v0.1.1 ; git push origin v0.1.1
+# The exe is attached as Framesmith-Companion.exe: that's what the companion's self-update downloads.
+# Release notes come from that version's section in CHANGELOG.md.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: powershell
+        run: ./build.ps1 -Version $env:TAG
+      - name: Test the update side
+        shell: powershell
+        run: |
+          $out = ./tests/run-update.ps1 | Out-String
+          $out
+          if ($out -notmatch 'problems: 0') { throw "update tests failed" }
+      - name: Release
+        shell: powershell
+        run: |
+          $ver = $env:TAG -replace '^v', ''
+          $lines = Get-Content CHANGELOG.md
+          $notes = @(); $in = $false
+          foreach ($l in $lines) {
+            if ($l -match '^## ') { if ($in) { break }; $in = ($l -match ('^## ' + [regex]::Escape($ver) + '\s*$')); continue }
+            if ($in) { $notes += $l }
+          }
+          if (-not ($notes -join '').Trim()) { $notes = @("Framesmith Companion $ver") }
+          [IO.File]::WriteAllText("notes.md", ($notes -join "`n").Trim())
+          Copy-Item "bin/Framesmith Companion.exe" "Framesmith-Companion.exe"
+          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG --repo $env:GITHUB_REPOSITORY --title "Framesmith Companion $ver" --notes-file notes.md
+            if ($LASTEXITCODE -ne 0) { throw "couldn't make the release" }
+          }
+          gh release upload $env:TAG "Framesmith-Companion.exe" --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw "upload failed" }

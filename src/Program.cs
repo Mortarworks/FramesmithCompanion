@@ -1,0 +1,180 @@
+// Framesmith by generalwrex. Created 2026-12-02.
+// Read the LICENSE file before using any of this code.
+// Framesmith Companion (WPF): the Windows side of Framesmith.
+//  * Exports: reads Framesmith's saved data (WTF\Account\...\SavedVariables\Framesmith.lua) and
+//    writes the addons you saved there ("Save for the Windows companion") into Interface\AddOns.
+//  * Watching: watches your exported addons' Design.lua. When one changes (you edited it outside
+//    the game), it asks in a corner pop-up and sends it to Framesmith's Inbox.lua; the game reads
+//    that at the next /reload and Framesmith asks what to do with it.
+// Saved data and designs are read as plain table text: nothing in them runs. Built with Windows'
+// own C# compiler (build.ps1), no downloads.
+//
+//  * Updates: asks GitHub for the newest Framesmith and companion releases (Mortarworks/Framesmith,
+//    Mortarworks/FramesmithCompanion; no personal info sent), shows a banner when the addon or the
+//    companion is older, and can update the companion by itself (the running
+//    exe is renamed to .old, the new one put in its place, and .old is deleted at the next start).
+//
+// Command line (for scripts and tests):
+//   FramesmithCompanion.exe --list <Framesmith.lua> --report <out.txt>
+//   FramesmithCompanion.exe --write <Framesmith.lua> <AddOns folder> <export folder> --report <out.txt>
+//   FramesmithCompanion.exe --send <AddOns folder> <addon folder> --report <out.txt>
+//   FramesmithCompanion.exe --editors --report <out.txt>                    (code editors found on this PC)
+//   FramesmithCompanion.exe --version --report <out.txt>
+//   FramesmithCompanion.exe --compare <a> <b> --report <out.txt>            (-1, 0 or 1)
+//   FramesmithCompanion.exe --release <release.json> [--addon <x.y.z>] [--companion <x.y.z>] --report <out.txt>
+//   FramesmithCompanion.exe --url-ok <url> --report <out.txt>
+//   FramesmithCompanion.exe --check --report <out.txt>                      (asks GitHub now, both repositories)
+//   FramesmithCompanion.exe --self-update [--target <exe>] --report <out.txt>  (fetch, download, check, swap)
+//   FramesmithCompanion.exe --verify <exe> <release.json> --report <out.txt>   (size, SHA-256, --version)
+//   FramesmithCompanion.exe --install <new exe> [--target <exe>] --report <out.txt>  (the swap, no restart)
+//   FramesmithCompanion.exe --cleanup [--target <exe>] --report <out.txt>   (deletes leftover .old files)
+
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Markup;
+using System.Windows.Threading;
+using Microsoft.Win32;
+
+namespace Framesmith
+{
+    public static class Program
+    {
+        [STAThread]
+        public static int Main(string[] args)
+        {
+            if (args.Length > 0 && args[0].StartsWith("--") && args[0] != "--updated" && args[0] != "--tray") return Cli(args);
+            new Companion().Run(args);
+            return 0;
+        }
+
+        static string Opt(string[] args, string name)
+        {
+            int i = Array.IndexOf(args, name);
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+
+        static int Cli(string[] args)
+        {
+            var report = new StringBuilder();
+            int code = 0;
+            string reportPath = null;
+            for (int i = 0; i < args.Length - 1; i++) if (args[i] == "--report") reportPath = args[i + 1];
+            try
+            {
+                if (args[0] == "--list")
+                {
+                    foreach (var x in Exports.Read(args[1]))
+                    {
+                        report.AppendLine(x.Folder + "\t" + x.Kind + "\t" + x.Project + "\t" + x.FileList + "\t" + (Exports.Check(x) ?? "ok"));
+                        foreach (var f in x.Files) report.AppendLine("  " + f.Key + " " + f.Value.Length + " chars");
+                    }
+                }
+                else if (args[0] == "--write")
+                {
+                    var x = Exports.Read(args[1]).FirstOrDefault(e => e.Folder == args[3]);
+                    if (x == null) throw new InvalidOperationException("No export named " + args[3]);
+                    report.AppendLine(Exports.Write(x, args[2]));
+                }
+                else if (args[0] == "--send")
+                {
+                    report.AppendLine(Inbox.Send(args[1], args[2]));
+                }
+                else if (args[0] == "--editors")
+                {
+                    foreach (var e in Editors.Installed()) report.AppendLine(e.Id + "\t" + e.Name + "\t" + e.Exe + "\t" + (e.Folders ? "folders" : "files"));
+                }
+                else if (args[0] == "--version")
+                {
+                    report.AppendLine(Build.Version);
+                }
+                else if (args[0] == "--compare")
+                {
+                    report.AppendLine(Versions.Compare(args[1], args[2]).ToString(CultureInfo.InvariantCulture));
+                }
+                else if (args[0] == "--url-ok")
+                {
+                    Uri u;
+                    report.AppendLine("asset " + (Updates.AssetUrlOk(args[1]) ? "ok" : "no"));
+                    report.AppendLine("host " + (Uri.TryCreate(args[1], UriKind.Absolute, out u) && Updates.HostOk(u) ? "ok" : "no"));
+                }
+                else if (args[0] == "--release" || args[0] == "--check")
+                {
+                    Release r;
+                    if (args[0] == "--release") r = Updates.Parse(Text.Read(args[1]));
+                    else
+                    {
+                        string why, whyAddon;
+                        var a = Updates.Fetch(Updates.AddonRepo, out whyAddon);
+                        report.AppendLine("addon " + (a != null ? a.Tag : "none " + whyAddon));
+                        r = Updates.Fetch(Updates.Repo, out why);
+                        if (r == null) report.AppendLine("none " + why);
+                    }
+                    if (r != null)
+                    {
+                        var addon = Opt(args, "--addon");
+                        var mine = Opt(args, "--companion") ?? Build.Version;
+                        report.AppendLine("tag " + r.Tag);
+                        report.AppendLine("version " + r.Version);
+                        report.AppendLine("page " + r.Page);
+                        report.AppendLine("asset " + (r.HasCompanion ? r.AssetName + " " + r.AssetSize + " " + r.AssetUrl : "none"));
+                        report.AppendLine("repo " + r.RepoPath);
+                        report.AppendLine("asset-url-ok " + (r.HasCompanion && Updates.AssetUrlOk(r.AssetUrl, r.RepoPath) ? "yes" : "no"));
+                        report.AppendLine("digest " + (r.AssetDigest ?? "none"));
+                        report.AppendLine("companion-newer " + (Versions.Compare(r.Version, mine) > 0 ? "yes" : "no"));
+                        if (addon != null) report.AppendLine("addon-newer " + (Versions.Compare(r.Version, addon) > 0 ? "yes" : "no"));
+                    }
+                }
+                else if (args[0] == "--verify")
+                {
+                    var bad = Updates.Verify(args[1], Updates.Parse(Text.Read(args[2])));
+                    report.AppendLine(bad == null ? "verified" : "rejected " + bad);
+                }
+                else if (args[0] == "--install")
+                {
+                    var target = Opt(args, "--target") ?? Updates.ExePath;
+                    var said = Updates.AskVersion(args[1]);
+                    if (said == null) throw new InvalidOperationException(args[1] + " didn't answer --version");
+                    report.AppendLine("new copy says " + said);
+                    Updates.Install(args[1], target);
+                    report.AppendLine("installed into " + target + " (old copy " + target + ".old)");
+                }
+                else if (args[0] == "--self-update")
+                {
+                    // the real thing without the window: ask GitHub, download, check, swap into --target
+                    var target = Opt(args, "--target") ?? Updates.ExePath;
+                    var have = Updates.AskVersion(target);
+                    if (have == null) throw new InvalidOperationException(target + " didn't answer --version");
+                    string why;
+                    var r = Updates.Fetch(Updates.Repo, out why);
+                    if (r == null) report.AppendLine("none " + why);
+                    else if (Versions.Compare(r.Version, have) <= 0) report.AppendLine("up to date " + have + " (newest " + r.Version + ")");
+                    else
+                    {
+                        Updates.Install(Updates.Download(r, target), target);
+                        report.AppendLine("updated " + have + " -> " + Updates.AskVersion(target));
+                    }
+                }
+                else if (args[0] == "--cleanup")
+                {
+                    report.AppendLine("removed " + Updates.Cleanup(Opt(args, "--target") ?? Updates.ExePath));
+                }
+                else throw new ArgumentException("Unknown option " + args[0]);
+            }
+            catch (Exception ex) { report.AppendLine("ERROR " + ex.Message); code = 1; }
+            if (reportPath != null) File.WriteAllText(reportPath, report.ToString());
+            return code;
+        }
+    }
+}
