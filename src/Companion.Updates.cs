@@ -112,7 +112,7 @@ namespace Framesmith
 
         void MaybeSelfUpdate()
         {
-            if (selfUpdateBox.IsChecked == true && CompanionNewer() && latest.HasCompanion && readyVersion != latest.Version) UpdateCompanion(true);
+            if (!quiet && selfUpdateBox.IsChecked == true && CompanionNewer() && latest.HasCompanion && readyVersion != latest.Version) UpdateCompanion(true);
         }
 
         void UpdateCompanion(bool auto)
@@ -183,7 +183,7 @@ namespace Framesmith
         void MakeTray()
         {
             tray = new System.Windows.Forms.NotifyIcon();
-            try { tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location); } catch { tray.Icon = System.Drawing.SystemIcons.Application; }
+            tray.Icon = Ui.TrayIcon();
             tray.Text = "Framesmith Companion";
             var menu = new System.Windows.Forms.ContextMenu();
             menu.MenuItems.Add("Open", (s, e) => ShowWindow());

@@ -35,12 +35,26 @@ namespace Framesmith
             exportList.ItemsSource = list;
             if (list.Count > 0) exportList.SelectedIndex = 0;
             Say(list.Count + " export(s) in " + savedBox.Text);
-            if (autoWrite.IsChecked == true)
-                foreach (var x in list)
-                    if (x.Kind == "addon" && autoWritten.Add(x.Folder + "|" + x.At.Ticks))
-                    {
-                        try { Say(WriteExport(x)); } catch (Exception ex) { Say(ex.Message); }
-                    }
+            if (autoWrite.IsChecked != true || quiet) return;
+            // only exports saved since the last time: what was written is remembered across starts
+            // (the first time, everything already there counts as written)
+            bool first = Prefs.Get("autoWritten", null) == null;
+            foreach (var x in list)
+                if (x.Kind == "addon" && autoWritten.Add(WrittenKey(x)) && !first)
+                {
+                    try { Say(WriteExport(x)); } catch (Exception ex) { Say(ex.Message); }
+                }
+            RememberWritten(list);
+        }
+
+        static string WrittenKey(Export x) { return x.Folder + "|" + x.At.Ticks; }
+
+        // Saves what was written, keeping only exports still in the saved data
+        void RememberWritten(IEnumerable<Export> list)
+        {
+            var now = new HashSet<string>(list.Select(WrittenKey));
+            autoWritten.IntersectWith(now);
+            Prefs.SetSet("autoWritten", autoWritten);
         }
 
         string WriteExport(Export x)

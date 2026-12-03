@@ -89,6 +89,7 @@ namespace Framesmith
 
         void DesignChanged(string folder)
         {
+            if (quiet) return;
             var path = Path.Combine(addOnsBox.Text, folder, "Design.lua");
             if (!File.Exists(path)) return;
             string text;
@@ -132,6 +133,7 @@ namespace Framesmith
         void ShowToast(string folder)
         {
             var t = (Window)Ui.Load("Toast");
+            ((Image)t.FindName("Logo")).Source = Ui.Logo();
             ((TextBlock)t.FindName("Msg")).Text = folder + "'s design changed (Design.lua). Send it to Framesmith? It loads in after /reload, and Framesmith asks what to do with it.";
             ((Button)t.FindName("Send")).Click += (s, e) => { t.Close(); SendDesign(folder); };
             ((Button)t.FindName("Always")).Click += (s, e) => { t.Close(); SetAlways(folder, true); SendDesign(folder); };

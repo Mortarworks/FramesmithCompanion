@@ -33,7 +33,8 @@ namespace Framesmith
         FileSystemWatcher savedWatcher, designWatcher;
         readonly Dictionary<string, DispatcherTimer> pending = new Dictionary<string, DispatcherTimer>();
         readonly Dictionary<string, string> lastHash = new Dictionary<string, string>();
-        readonly HashSet<string> autoWritten = new HashSet<string>();
+        readonly HashSet<string> autoWritten = Prefs.Set("autoWritten");
+        bool quiet;   // the test picture mode: show the window, never write, open, send or update anything
         System.Windows.Forms.NotifyIcon tray;
         bool quitting;
         // updates
@@ -53,10 +54,12 @@ namespace Framesmith
             bool startHidden = args.Contains("--tray");
             int u = Array.IndexOf(args, "--updated");
             string updatedFrom = u >= 0 && u + 1 < args.Length ? args[u + 1] : null;
+            quiet = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FRAMESMITH_SHOT"));
             var app = new Application();
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             app.Resources.MergedDictionaries.Add((ResourceDictionary)Ui.Load("Styles"));
             win = (Window)Ui.Load("MainWindow");
+            Find<Image>("Logo").Source = Ui.Logo();
             status = Find<TextBlock>("Status");
             savedBox = Find<TextBox>("SavedBox");
             addOnsBox = Find<TextBox>("AddOnsBox");
@@ -91,7 +94,13 @@ namespace Framesmith
             savedBox.LostFocus += (s, e) => { Prefs.Set("saved", savedBox.Text); ReloadExports(); WatchSaved(); };
             addOnsBox.LostFocus += (s, e) => { Prefs.Set("addons", addOnsBox.Text); ScanDesigns(); WatchDesigns(); };
             autoWrite.IsChecked = Prefs.On("autoWrite", false);
-            autoWrite.Checked += (s, e) => { Prefs.Set("autoWrite", true); foreach (Export x in exportList.Items) autoWritten.Add(x.Folder + "|" + x.At.Ticks); };
+            autoWrite.Checked += (s, e) =>
+            {
+                Prefs.Set("autoWrite", true);
+                var shown = exportList.Items.OfType<Export>().ToList();
+                foreach (var x in shown) autoWritten.Add(WrittenKey(x));
+                RememberWritten(shown);
+            };
             autoWrite.Unchecked += (s, e) => Prefs.Set("autoWrite", false);
             watchBox.IsChecked = Prefs.On("watch", true);
             watchBox.Checked += (s, e) => { Prefs.Set("watch", true); WatchDesigns(); };

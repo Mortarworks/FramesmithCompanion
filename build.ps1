@@ -40,14 +40,16 @@ namespace Framesmith { public static class Build { public const string Version =
 "@
 [IO.File]::WriteAllText($verFile, $verText)
 
-$icon = Join-Path $here "icon.ico"
+$icon = Join-Path $here "assets\framesmith.ico"
 $iconArg = if (Test-Path $icon) { "/win32icon:$icon" } else { "" }
 $refs = @("/r:$wpf\PresentationFramework.dll", "/r:$wpf\PresentationCore.dll", "/r:$wpf\WindowsBase.dll", "/r:$fw\System.Xaml.dll",
   "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.Core.dll", "/r:System.Web.Extensions.dll")
 $sources = @(Get-ChildItem (Join-Path $here "src") -Recurse -Filter *.cs | ForEach-Object { $_.FullName })
 # the windows' .xaml files go into the exe as Framesmith.Ui.<name>.xaml (loaded by Ui.Load)
 $xaml = @(Get-ChildItem (Join-Path $here "src\Ui") -Filter *.xaml | ForEach-Object { "/resource:$($_.FullName),Framesmith.Ui.$($_.Name)" })
-& $csc /nologo /target:winexe /optimize+ "/out:$out" $iconArg @refs @xaml @sources $verFile
+# pictures in assets\ go in as Framesmith.Assets.<file> (the icon, the header logo)
+$assets = @(Get-ChildItem (Join-Path $here "assets") -File | ForEach-Object { "/resource:$($_.FullName),Framesmith.Assets.$($_.Name)" })
+& $csc /nologo /target:winexe /optimize+ "/out:$out" $iconArg @refs @xaml @assets @sources $verFile
 $code = $LASTEXITCODE
 Remove-Item $verFile -ErrorAction SilentlyContinue
 if ($code -ne 0) { throw "csc failed ($code)" }

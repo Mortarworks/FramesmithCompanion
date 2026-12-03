@@ -6,7 +6,10 @@
         Topmost='True' ShowInTaskbar='False' ResizeMode='NoResize' FontFamily='Segoe UI' FontSize='13'>
   <Border Background='#1D2027' BorderBrush='#FFD100' BorderThickness='1' CornerRadius='6' Padding='16' Margin='8'>
     <StackPanel>
-      <TextBlock Text='Framesmith Companion' Foreground='#FFD100' FontWeight='SemiBold'/>
+      <StackPanel Orientation='Horizontal'>
+        <Image x:Name='Logo' Width='20' Height='20' Margin='0,0,8,0' VerticalAlignment='Center' RenderOptions.BitmapScalingMode='HighQuality'/>
+        <TextBlock Text='Framesmith Companion' Foreground='#FFD100' FontWeight='SemiBold' VerticalAlignment='Center'/>
+      </StackPanel>
       <TextBlock x:Name='Msg' Foreground='#E6E6EB' TextWrapping='Wrap' Margin='0,6,0,12'/>
       <WrapPanel>
         <Button x:Name='Send' Content='Send to Framesmith' Style='{StaticResource Main}' Margin='0,0,8,8'/>
