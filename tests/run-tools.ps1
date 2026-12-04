@@ -235,6 +235,9 @@ $deeper = Join-Path $deep ("f" * 70)
 $env:FRAMESMITH_DATA = $deeper
 $r = (Run-Exe @("--mock-download", "mockery", "--no-docs")).text
 Expect "mockery: too deep folder gets a clear message ($($deeper.Length) chars)" $r '260-character path limit.*FRAMESMITH_DATA'
+$env:FRAMESMITH_DATA = Join-Path $work ("g" * (252 - $work.Length))
+$r = (Run-Exe @("--mock-download", "mockery", "--no-docs")).text
+Expect "mockery: a folder name past the limit itself, same message ($($env:FRAMESMITH_DATA.Length) chars)" $r '260-character path limit.*FRAMESMITH_DATA'
 $env:FRAMESMITH_DATA = ''
 
 "problems: $script:problems"

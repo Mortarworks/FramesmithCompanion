@@ -133,12 +133,19 @@ namespace Framesmith
         // keep: which entries to take (entry name with / separators); null = all
         static void Unzip(byte[] zip, string dest, Func<string, bool> keep = null)
         {
+            // the folder name alone can be past the limit (GetFullPath/CreateDirectory throw then)
+            try { UnzipTo(zip, dest, keep); }
+            catch (PathTooLongException) { throw new InvalidOperationException(TooDeep(dest, dest.Length)); }
+        }
+
+        static void UnzipTo(byte[] zip, string dest, Func<string, bool> keep)
+        {
             using (var z = new ZipArchive(new MemoryStream(zip)))
             {
                 var entries = z.Entries.Where(e => keep == null || keep(e.FullName.Replace('\\', '/'))).ToList();
                 // Windows' 260-character path limit: say so up front, with what to do, instead of failing halfway
                 var longest = entries.Select(e => e.FullName).OrderByDescending(n => n.Length).FirstOrDefault() ?? "";
-                var total = Path.GetFullPath(dest).Length + 1 + longest.Length;
+                var total = dest.Length + 1 + longest.Length;
                 if (total >= 259) throw new InvalidOperationException(TooDeep(dest, total));
                 if (Directory.Exists(dest)) Directory.Delete(dest, true);
                 Directory.CreateDirectory(dest);
