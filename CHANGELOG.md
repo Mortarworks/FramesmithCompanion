@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- **Mock** tab (Advanced): Addon Mockery Forever right in the companion. Run your addon in a fake WoW Forever, play its test scenario, get the problem count and a scenes page to look at; or open the live page and click around in your browser. Can run after every build (Ctrl+M runs it)
+- Uses the Node and Mockery you have, or downloads them for you (Node from nodejs.org, Mockery from GitHub, both checked against their SHA-256), then gets Forever's API docs
+- Picks up your addon's own test folder (test\ or tests\ with addonmock.json), or pick one
+
 ## 0.3.0
 
 - Mode and theme are separate now. Theme is just the look (Gold or IDE) and works in both modes; pick it in About/Settings

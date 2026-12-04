@@ -38,6 +38,10 @@
 //   FramesmithCompanion.exe --new-addon <AddOns folder> <Name> [interface] --report <out.txt>
 //   FramesmithCompanion.exe --errors <game root> <SavedVariables folder> --report <out.txt>
 //   FramesmithCompanion.exe --git-commit <addon folder> <message> --report <out.txt>
+//   Addon Mockery Forever (FRAMESMITH_DATA moves the download folder, for tests):
+//   FramesmithCompanion.exe --mock-find [--mine <folder>] --report <out.txt>
+//   FramesmithCompanion.exe --mock-download node|mockery --report <out.txt>  (checked against SHA-256)
+//   FramesmithCompanion.exe --mock-run <addon folder> [--node exe] [--mockery folder] --report <out.txt>
 
 using System;
 using System.Collections.Generic;
@@ -145,6 +149,35 @@ namespace Framesmith
                 else if (args[0] == "--git-commit")     // <addon folder> <message>
                 {
                     report.AppendLine(GitTool.Commit(args[1], args[2]));
+                }
+                else if (args[0] == "--mock-find")      // [--mine <folder>] [--no-path]
+                {
+                    report.AppendLine("node " + (Mock.FindNode() ?? "none"));
+                    report.AppendLine("mockery " + (Mock.FindMockery(Opt(args, "--mine")) ?? "none"));
+                }
+                else if (args[0] == "--mock-download")  // node | mockery
+                {
+                    Action<string> say = t => report.AppendLine(t);
+                    report.AppendLine("got " + (args[1] == "node" ? Mock.DownloadNode(say) : Mock.DownloadMockery(say)));
+                }
+                else if (args[0] == "--mock-run" || args[0] == "--mock-docs")  // --mock-run <addon folder> [--test folder]; both [--node exe] [--mockery folder]
+                {
+                    var node = Opt(args, "--node") ?? Mock.FindNode();
+                    var mk = Opt(args, "--mockery") ?? Mock.FindMockery(null);
+                    if (node == null || mk == null) throw new InvalidOperationException("no node or mockery");
+                    using (var p = System.Diagnostics.Process.Start(args[0] == "--mock-docs" ? Mock.UpdateDocs(node, mk) : Mock.TestRun(node, mk, args[1], Opt(args, "--test") ?? Mock.OwnTestFolder(args[1]))))
+                    {
+                        var err = p.StandardError.ReadToEndAsync();
+                        var o = p.StandardOutput.ReadToEnd();
+                        p.WaitForExit();
+                        report.Append(o).Append(err.Result);
+                        if (args[0] == "--mock-docs") report.AppendLine("exit " + p.ExitCode + ", docs " + (Mock.HasDocs(mk) ? "there" : "missing"));
+                        else
+                        {
+                            report.AppendLine("counted problems: " + Mock.Problems(o));
+                            report.AppendLine("page " + (File.Exists(Mock.ScenesPage(args[1])) ? Mock.ScenesPage(args[1]) : "missing"));
+                        }
+                    }
                 }
                 else if (args[0] == "--version")
                 {

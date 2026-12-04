@@ -134,7 +134,7 @@ namespace Framesmith
         static object Get(Dictionary<string, object> t, string k) { object v; return t.TryGetValue(k, out v) ? v : null; }
         static string Str(Dictionary<string, object> t, string k) { return Get(t, k) as string; }
 
-        static HttpWebRequest Request(string url)
+        internal static HttpWebRequest Request(string url)
         {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             var req = (HttpWebRequest)WebRequest.Create(url);

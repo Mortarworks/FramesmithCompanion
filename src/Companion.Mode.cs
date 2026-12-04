@@ -66,6 +66,7 @@ namespace Framesmith
             { "SendBtn", "Write the selected Design.lua to Framesmith's Inbox.lua; /reload to load it (Ctrl+P)" },
             { "CheckNow", "Ask GitHub now (Ctrl+U)" },
             { "ToolCheck", "TOC + Lua checks on the picked addon (Ctrl+K)" },
+            { "MockRun", "Run the addon in Addon Mockery Forever's fake game: test scenario, problems, scenes page (Ctrl+M)" },
         };
 
         void SetupMode()
@@ -191,6 +192,7 @@ namespace Framesmith
             else if (ctrl && e.Key == Key.P) { var w = watchList.SelectedItem as Watched; if (w != null) SendDesign(w.Folder); e.Handled = true; }
             else if (ctrl && e.Key == Key.U) { CheckUpdates(true); e.Handled = true; }
             else if (ctrl && e.Key == Key.K && advanced) { RunChecks(SelectedTarget()); e.Handled = true; }
+            else if (ctrl && e.Key == Key.M && advanced) { RunMock(MockAddonDir()); e.Handled = true; }
             else if (ctrl && e.Key >= Key.D1 && e.Key <= Key.D9) { int i = e.Key - Key.D1; if (i < shown.Count) shown[i].IsSelected = true; e.Handled = true; }
         }
 
@@ -231,7 +233,7 @@ namespace Framesmith
                 return b;
             };
             row.Children.Add(card("simple", "Simple", "Build your exports, sync designs back, open them in your editor. Friendly names and help on every page."));
-            row.Children.Add(card("advanced", "Advanced", "Everything in Simple plus dev tools: game errors opened at the line, TOC and Lua checks, git on build, release zips, new addons, textures, a SavedVariables viewer, backups, an output log."));
+            row.Children.Add(card("advanced", "Advanced", "Everything in Simple plus dev tools: Addon Mockery (run your addon in a fake game), game errors opened at the line, TOC and Lua checks, git on build, release zips, new addons, textures, a SavedVariables viewer, backups, an output log."));
             root.Children.Add(row);
             var themeRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
             themeRow.Children.Add(new TextBlock { Text = "Theme", VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)win.FindResource("Dim"), Margin = new Thickness(0, 0, 10, 0) });

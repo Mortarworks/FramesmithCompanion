@@ -143,6 +143,42 @@
           </ListView>
         </DockPanel>
       </TabItem>
+      <TabItem x:Name='MockTab' Header='Mock' Visibility='Collapsed'
+               ToolTip='Addon Mockery Forever: a fake WoW Forever client. Runs your addon and its test scenario without the game, or a live page you can click around in.'>
+        <DockPanel>
+          <StackPanel DockPanel.Dock='Top'>
+            <DockPanel Margin='0,0,0,8'>
+              <TextBlock Text='Addon' Width='110' VerticalAlignment='Center' Foreground='{StaticResource Dim}'/>
+              <ComboBox x:Name='MockTarget' MinWidth='300' HorizontalAlignment='Left'/>
+            </DockPanel>
+            <DockPanel Margin='0,0,0,8'>
+              <TextBlock Text='Test folder' Width='110' VerticalAlignment='Center' Foreground='{StaticResource Dim}'/>
+              <Button x:Name='MockTestBrowse' DockPanel.Dock='Right' Content='...' Margin='8,0,0,0'/>
+              <TextBox x:Name='MockTest' ToolTip='A folder with addonmock.json (your test scenario). Empty: the addon&apos;s own test\ or tests\ folder, else the generic fake game.'/>
+            </DockPanel>
+            <DockPanel Margin='0,0,0,4'>
+              <TextBlock Text='Node' Width='110' Foreground='{StaticResource Dim}'/>
+              <TextBlock x:Name='MockNode' TextTrimming='CharacterEllipsis'/>
+            </DockPanel>
+            <DockPanel Margin='0,0,0,8'>
+              <TextBlock Text='Mockery' Width='110' Foreground='{StaticResource Dim}'/>
+              <Button x:Name='MockMine' DockPanel.Dock='Right' Content='Use my own copy...' Margin='8,0,0,0' Padding='8,1'/>
+              <TextBlock x:Name='MockWhere' TextTrimming='CharacterEllipsis' VerticalAlignment='Center'/>
+            </DockPanel>
+            <WrapPanel Margin='0,0,0,8'>
+              <Button x:Name='MockRun' Content='Run test' Style='{StaticResource Main}' Margin='0,0,8,6'
+                ToolTip='Loads the addon in the fake game, plays its test scenario (or the generic one), reports problems and writes a scenes page (Ctrl+M)'/>
+              <Button x:Name='MockScenes' Content='Open scenes page' Margin='0,0,8,6'/>
+              <Button x:Name='MockLive' Content='Live page' Margin='0,0,8,6' ToolTip='The fake game in your browser: click, type, slash commands. Reloads when files change.'/>
+              <Button x:Name='MockGet' Content='Get Node + Mockery' Margin='0,0,8,6'/>
+              <Button x:Name='MockDocs' Content='Update API docs' Margin='0,0,8,6' ToolTip='Forever&apos;s API docs and Blizzard&apos;s UI code for the mock (about 27 MB the first time, then only what changed)'/>
+              <CheckBox x:Name='MockOnBuild' Content='Run the test after every build' Margin='4,0,0,6'/>
+            </WrapPanel>
+          </StackPanel>
+          <TextBox x:Name='MockOut' IsReadOnly='True' FontFamily='Consolas' FontSize='12' TextWrapping='NoWrap'
+                   VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Auto' Background='{StaticResource Panel}'/>
+        </DockPanel>
+      </TabItem>
       <TabItem x:Name='ToolsTab' Header='Tools' Visibility='Collapsed'>
         <ScrollViewer VerticalScrollBarVisibility='Auto'>
           <StackPanel MaxWidth='760' HorizontalAlignment='Left'>

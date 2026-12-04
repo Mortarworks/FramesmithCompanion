@@ -49,7 +49,7 @@ namespace Framesmith
             // ---- Tools
             toolTarget = Find<ComboBox>("ToolTarget");
             toolTarget.SelectionChanged += (s, e) => { var t = toolTarget.SelectedItem as string; if (t != null) Prefs.Set("toolTarget", t); };
-            Find<Button>("ToolRefresh").Click += (s, e) => LoadTargets();
+            Find<Button>("ToolRefresh").Click += (s, e) => { LoadTargets(); LoadMockTargets(); };
             Find<Button>("ToolCheck").Click += (s, e) => RunChecks(SelectedTarget());
             Bind(Find<CheckBox>("CheckOnBuild"), "checkOnBuild", true);
             Bind(Find<CheckBox>("GitOnBuild"), "gitOnBuild", false);
@@ -131,6 +131,7 @@ namespace Framesmith
                 Say("deleted backup " + Path.GetFileName(b.Path));
                 LoadBackups();
             });
+            SetupMock();
             // RefreshAdvanced runs from Run() once the game paths are filled in
         }
 
@@ -139,6 +140,8 @@ namespace Framesmith
             LoadErrors();
             WatchErrors();
             LoadTargets();
+            LoadMockTargets();
+            FindMockTools();
             LoadDataFiles();
             LoadBackups();
         }
@@ -268,6 +271,7 @@ namespace Framesmith
             var dir = Path.Combine(addOnsBox.Text, folder);
             if (Prefs.On("checkOnBuild", true)) RunChecks(dir);
             if (Prefs.On("gitOnBuild", false)) Try(() => Say(GitTool.Commit(dir, "Build " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"))));
+            if (Prefs.On("mockOnBuild", false)) RunMock(dir);
             LoadBackups();
         }
 

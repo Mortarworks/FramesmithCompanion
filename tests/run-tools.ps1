@@ -180,4 +180,28 @@ if ($git) {
   Remove-Item -Recurse -Force $appRepos
 } else { "skip  git isn't installed" }
 
+# 10. Addon Mockery: download it (checked against GitHub's SHA-256) into a scratch data folder, then run
+#     a clean addon (0 problems) and one that errors when it loads (problems found). Node from the PC.
+$env:FRAMESMITH_DATA = Join-Path $work "data"
+$r = (Run-Exe @("--mock-download", "mockery")).text
+Expect "mockery downloaded and checked" $r 'got .*AddonMockeryForever'
+$f = (Run-Exe @("--mock-find")).text
+Expect "mockery found after download" $f 'mockery .*AddonMockeryForever'
+if ($f -match 'node none') { "skip  no Node on this PC for the mock runs" }
+else {
+  $ok = Join-Path $addOns "MockOk"
+  Put "$ok\MockOk.toc" "## Interface: 16001`r`n## Title: MockOk`r`n## Version: 1.0.0`r`n`r`nMockOk.lua`r`n"
+  Put "$ok\MockOk.lua" "local f = CreateFrame(`"Frame`", `"MockOkFrame`", UIParent)`r`nf:SetSize(100, 50)`r`nf:SetPoint(`"CENTER`")`r`n"
+  $r = (Run-Exe @("--mock-run", (Q $ok))).text
+  Expect "mock: clean addon has 0 problems" $r 'counted problems: 0'
+  Expect "mock: scenes page written" $r 'page .*MockOk-scenes\.html'
+  $bad = Join-Path $addOns "MockBad"
+  Put "$bad\MockBad.toc" "## Interface: 16001`r`n## Title: MockBad`r`n## Version: 1.0.0`r`n`r`nMockBad.lua`r`n"
+  Put "$bad\MockBad.lua" "local t = nil`r`nprint(t.boom)`r`n"
+  $r = (Run-Exe @("--mock-run", (Q $bad))).text
+  Expect "mock: the error is found" $r 'counted problems: [1-9]'
+  Expect "mock: says where" $r 'MockBad\.lua:2'
+}
+$env:FRAMESMITH_DATA = ''
+
 "problems: $script:problems"

@@ -10,7 +10,15 @@ The first start asks for both; change them any time.
 - **Advanced**: everything in Simple plus the dev tools below (Errors, Tools, Data tabs), developer names (Build, Sync, SavedVariables, output dir, IDE, auto-build, push to inbox), an output log with timestamps (errors red, warnings yellow, copy, clear) and a status line (watcher, auto-build, error count). Help moves into tooltips.
 - **Theme** is only the look and works with either mode: **Gold**, or **IDE** (dark editor look, monospace paths, square tabs, blue status bar).
 
-Shortcuts: **Ctrl+B** build, **Ctrl+E** open in your IDE, **Ctrl+P** push Design.lua to the inbox, **F5** reload, **Ctrl+U** check for updates, **Ctrl+K** run checks (Advanced), **Ctrl+1..6** switch tabs.
+Shortcuts: **Ctrl+B** build, **Ctrl+E** open in your IDE, **Ctrl+P** push Design.lua to the inbox, **F5** reload, **Ctrl+U** check for updates, **Ctrl+K** run checks, **Ctrl+M** run the mock (both Advanced), **Ctrl+1..7** switch tabs.
+
+### Advanced: Mock tab
+[Addon Mockery Forever](https://github.com/generalwrex/AddonMockeryForever) built in: a fake WoW Forever client that runs your addon without the game.
+- **Run test** (Ctrl+M): loads the addon, plays its test scenario (your `test\` or `tests\` folder with an `addonmock.json`, or one you pick; none = the generic fake game), and reports the problems (Lua errors, calls that aren't in Forever's API). **Open scenes page** shows every scene it drew.
+- **Live page**: the fake game in your browser to click around in, reloads when your files change. Stops when you click Stop or quit the companion.
+- **Run the test after every build**, so every export gets checked.
+- It uses the Node and the Mockery folder already on your PC (Node on PATH or in Program Files; Mockery next to the companion's folder, in Documents, or one you point it at). Missing ones get downloaded when you say so: Node from nodejs.org, Mockery's newest release from GitHub, each checked against its published SHA-256, into `%APPDATA%\Framesmith Companion`. Then it fetches Forever's API docs (**Update API docs** does that again later).
+- If you have WoW Forever installed, the mock uses the game's own art and fonts from your install.
 
 ### Advanced: Errors tab
 - Lists the errors the game saved: BugGrabber/BugSack's list, plus any addon that keeps its own `errors` list in its saved data (like Framesmith). Same error counted once, newest first, filter box.
@@ -94,6 +102,10 @@ For scripts and tests. Every one takes `--report <out.txt>` to write its result 
 | `--new-addon <AddOns folder> <Name> [interface]` | New addon from the template |
 | `--errors <game root> <SavedVariables folder>` | Saved game errors |
 | `--git-commit <addon folder> <message>` | Commit (repo outside the folder) |
+| `--mock-find [--mine <folder>]` | Where Node and Addon Mockery are |
+| `--mock-download node\|mockery` | Downloads one (checked against SHA-256) |
+| `--mock-run <addon folder> [--test folder] [--node exe] [--mockery folder]` | A mock test run |
+| `--mock-docs [--node exe] [--mockery folder]` | Mockery's API docs update |
 
 `--tray` starts it hidden in the tray.
 
