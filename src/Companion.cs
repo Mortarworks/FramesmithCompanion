@@ -127,6 +127,7 @@ namespace Framesmith
             if (advanced) RefreshAdvanced();
             MakeTray();
             SetupUpdates();
+            SetupDeps();
             if (updatedFrom != null) Say("Updated the companion from " + updatedFrom + " to " + Build.Version + ".");
 
             win.Closing += (s, e) =>

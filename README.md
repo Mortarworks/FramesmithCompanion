@@ -74,6 +74,18 @@ The sections below use Simple's names.
 
 Grab `Framesmith-Companion.exe` from [Releases](https://github.com/Mortarworks/FramesmithCompanion/releases) and run it. One file, no installer. Settings live in `%APPDATA%\Framesmith Companion\settings.txt`.
 
+### What it needs
+
+| | Needed for | Get it |
+| --- | --- | --- |
+| **Windows** with **.NET Framework 4.5 or newer** (4.8 recommended) | everything | Windows 10 and 11 already have 4.8. Older PCs: [dotnet.microsoft.com/download/dotnet-framework](https://dotnet.microsoft.com/download/dotnet-framework) |
+| **WoW Forever** with the **Framesmith** addon | exports, errors, saved data | [Framesmith on CurseForge](https://www.curseforge.com/wow/addons/framesmith) |
+| Git | Tools > Git only (Advanced) | [git-scm.com](https://git-scm.com/downloads/win) |
+| Node.js + Addon Mockery Forever | the Mock tab only (Advanced) | the Mock tab downloads both for you, or [nodejs.org](https://nodejs.org/en/download) and [Mockery's releases](https://github.com/generalwrex/AddonMockeryForever/releases) |
+| A code editor | optional, Notepad works | [VS Code](https://code.visualstudio.com/) |
+
+The companion checks all of these itself. If .NET Framework is too old it says so when it starts and offers Microsoft's download page. **About > What it uses** lists each one as found or missing, with its version and a button to get it, and Tools shows a **Get Git** button when git is missing. (With no .NET Framework 4 at all, Windows itself won't start the exe and offers the download.)
+
 ## Command line
 
 For scripts and tests. Every one takes `--report <out.txt>` to write its result to a file.
@@ -102,6 +114,7 @@ For scripts and tests. Every one takes `--report <out.txt>` to write its result 
 | `--new-addon <AddOns folder> <Name> [interface]` | New addon from the template |
 | `--errors <game root> <SavedVariables folder>` | Saved game errors |
 | `--git-commit <addon folder> <message>` | Commit (repo outside the folder) |
+| `--deps [--game <root>] [--mine <folder>]` | What it uses (.NET, game, addon, git, Node, Mockery, editor): ok or missing, plus the link |
 | `--mock-find [--mine <folder>]` | Where Node and Addon Mockery are |
 | `--mock-download node\|mockery` | Downloads one (checked against SHA-256) |
 | `--mock-run <addon folder> [--test folder] [--node exe] [--mockery folder]` | A mock test run |

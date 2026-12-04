@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- Checks everything it needs. If .NET Framework is older than 4.5 it says so when it starts and offers Microsoft's download page (4.8 recommended, Windows 10 and 11 already have it)
+- About has a new **What it uses** list: .NET Framework, WoW Forever, the Framesmith addon, Git, Node.js, Addon Mockery Forever and your code editor, each found or missing, with its version and a button to get it
+- Tools shows a **Get Git** button when git isn't installed; also finds git installed just for you (in your user folder)
+- README lists the requirements with links
+
 ## 0.4.0
 
 - **Mock** tab (Advanced): Addon Mockery Forever right in the companion. Run your addon in a fake WoW Forever, play its test scenario, get the problem count and a scenes page to look at; or open the live page and click around in your browser. Can run after every build (Ctrl+M runs it)

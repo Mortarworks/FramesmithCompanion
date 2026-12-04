@@ -147,7 +147,9 @@ namespace Framesmith
         {
             foreach (var d in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';'))
                 try { var p = Path.Combine(d.Trim(), "git.exe"); if (File.Exists(p)) return p; } catch { }
-            foreach (var p in new[] { @"C:\Program Files\Git\cmd\git.exe", @"C:\Program Files (x86)\Git\cmd\git.exe" }) if (File.Exists(p)) return p;
+            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            foreach (var p in new[] { @"C:\Program Files\Git\cmd\git.exe", @"C:\Program Files (x86)\Git\cmd\git.exe", Path.Combine(local, @"Programs\Git\cmd\git.exe") })
+                if (File.Exists(p)) return p;
             return null;
         }
 
@@ -167,7 +169,7 @@ namespace Framesmith
         public static string Commit(string addonDir, string message)
         {
             var git = Exe();
-            if (git == null) throw new InvalidOperationException("git isn't installed (git-scm.com)");
+            if (git == null) throw new InvalidOperationException("git isn't installed: get it from " + Deps.GitUrl + " (About lists everything the companion uses)");
             var name = Path.GetFileName(addonDir.TrimEnd('\\'));
             if (!File.Exists(Path.Combine(addonDir, ".git")) && !Directory.Exists(Path.Combine(addonDir, ".git")))
             {

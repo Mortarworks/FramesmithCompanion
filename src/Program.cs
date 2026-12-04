@@ -28,6 +28,8 @@
 //   FramesmithCompanion.exe --verify <exe> <release.json> --report <out.txt>   (size, SHA-256, --version)
 //   FramesmithCompanion.exe --install <new exe> [--target <exe>] --report <out.txt>  (the swap, no restart)
 //   FramesmithCompanion.exe --cleanup [--target <exe>] --report <out.txt>   (deletes leftover .old files)
+//   FramesmithCompanion.exe --deps [--game <root>] [--mine <mockery folder>] --report <out.txt>  (.NET, game, git, Node...: ok/missing + link)
+//     (FRAMESMITH_TEST_NET_RELEASE fakes the .NET Framework release number)
 //   Advanced mode's tools:
 //   FramesmithCompanion.exe --toc-check <addon folder> [interface] --report <out.txt>
 //   FramesmithCompanion.exe --interface <game root> --report <out.txt>       (16001 from .build.info's 1.60.1)
@@ -69,9 +71,38 @@ namespace Framesmith
         public static int Main(string[] args)
         {
             if (args.Length > 0 && args[0].StartsWith("--") && args[0] != "--updated" && args[0] != "--tray") return Cli(args);
-            new Companion().Run(args);
+            if (!Deps.NetOk() && !AskOldNet()) return 1;
+            try { new Companion().Run(args); }
+            catch (Exception e)
+            {
+                // a missing framework piece shows up as a load error the first time it's needed
+                if (!(e is FileNotFoundException || e is FileLoadException || e is TypeLoadException || e is MissingMethodException)) throw;
+                NetHelp("Framesmith Companion couldn't load a part of .NET Framework it needs (" + e.Message + ").");
+                return 1;
+            }
             return 0;
         }
+
+        // .NET Framework older than 4.5: say so, offer the download page; true = try anyway
+        static bool AskOldNet()
+        {
+            if (Environment.GetEnvironmentVariable("FRAMESMITH_SHOT") != null) return true;
+            var r = System.Windows.MessageBox.Show(
+                "Framesmith Companion needs .NET Framework 4.5 or newer (4.8 recommended). This PC has " + Deps.NetName(Deps.NetRelease()) + ".\n\n" +
+                "Yes: open Microsoft's download page (" + Deps.NetUrl + ")\nNo: try to start anyway\nCancel: quit",
+                "Framesmith Companion", System.Windows.MessageBoxButton.YesNoCancel, System.Windows.MessageBoxImage.Warning);
+            if (r == System.Windows.MessageBoxResult.Yes) { OpenUrl(Deps.NetUrl); return false; }
+            return r == System.Windows.MessageBoxResult.No;
+        }
+
+        static void NetHelp(string what)
+        {
+            var r = System.Windows.MessageBox.Show(what + "\n\nInstalling the newest .NET Framework (4.8) fixes this. Open Microsoft's download page?\n" + Deps.NetUrl,
+                "Framesmith Companion", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Error);
+            if (r == System.Windows.MessageBoxResult.Yes) OpenUrl(Deps.NetUrl);
+        }
+
+        static void OpenUrl(string url) { try { System.Diagnostics.Process.Start(url); } catch { } }
 
         static string Opt(string[] args, string name)
         {
@@ -149,6 +180,11 @@ namespace Framesmith
                 else if (args[0] == "--git-commit")     // <addon folder> <message>
                 {
                     report.AppendLine(GitTool.Commit(args[1], args[2]));
+                }
+                else if (args[0] == "--deps")           // [--game <root>] [--mine <mockery folder>]
+                {
+                    foreach (var d in Deps.All(Opt(args, "--mine"), Opt(args, "--game")))
+                        report.AppendLine(d.Id + "\t" + (d.Ok ? "ok" : d.Required ? "MISSING" : "missing") + "\t" + d.Have + "\t" + (d.Url ?? "-"));
                 }
                 else if (args[0] == "--mock-find")      // [--mine <folder>] [--no-path]
                 {

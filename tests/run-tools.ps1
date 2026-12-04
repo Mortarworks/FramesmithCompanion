@@ -204,4 +204,19 @@ else {
 }
 $env:FRAMESMITH_DATA = ''
 
+# 11. what it uses: .NET Framework (real, and faked old/missing), the game, the addon, git, each with a link
+$r = (Run-Exe @("--deps", "--game", (Q $root))).text
+Expect "deps: .NET on this PC is new enough" $r "net`tok`t4\.\d"
+Expect "deps: the game folder" $r "wow`tok`t.*_forever_"
+Expect "deps: Framesmith missing in the fake game, with a link" $r "framesmith`tMISSING`t.*curseforge\.com"
+Expect "deps: git listed with its website" $r "git`t(ok|missing)`t.*git-scm\.com"
+Expect "deps: node listed" $r "node`t(ok|missing)`t"
+$env:FRAMESMITH_TEST_NET_RELEASE = '0'
+$r = (Run-Exe @("--deps", "--game", (Q $root))).text
+Expect "deps: no .NET 4.5 = MISSING with Microsoft's link" $r "net`tMISSING`t4\.0 or not found`thttps://dotnet\.microsoft\.com/download/dotnet-framework"
+$env:FRAMESMITH_TEST_NET_RELEASE = '379893'
+$r = (Run-Exe @("--deps", "--game", (Q $root))).text
+Expect "deps: 4.5.2 works but says 4.8 is better" $r "net`tok`t4\.5\.2 \(release 379893\), works, 4\.8 is better"
+$env:FRAMESMITH_TEST_NET_RELEASE = ''
+
 "problems: $script:problems"

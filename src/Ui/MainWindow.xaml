@@ -199,6 +199,10 @@
               <CheckBox x:Name='GitOnBuild' Content='Commit after every build' Margin='4,0,0,6'
                 ToolTip='The repo data goes in %APPDATA%\Framesmith Companion\repos (never a .git folder inside the game folder).'/>
             </WrapPanel>
+            <WrapPanel x:Name='GitMissing' Visibility='Collapsed' Margin='0,0,0,6'>
+              <TextBlock Text='Git isn&apos;t installed on this PC. It&apos;s free.' Foreground='#E0A050' VerticalAlignment='Center' Margin='0,0,10,0'/>
+              <Button x:Name='GitGet' Content='Get Git'/>
+            </WrapPanel>
             <TextBlock Text='PACKAGE' Foreground='{StaticResource Dim}' FontSize='11' Margin='0,12,0,4'/>
             <DockPanel Margin='0,0,0,6'>
               <TextBlock Text='Zips go to' Width='110' VerticalAlignment='Center' Foreground='{StaticResource Dim}'/>
@@ -284,6 +288,13 @@
             <CheckBox x:Name='SelfUpdateBox' Content='Update the companion by itself' Margin='0,8,0,0'/>
             <TextBlock x:Name='HintAbout' Foreground='{StaticResource Dim}' TextWrapping='Wrap' Margin='0,10,0,0'
               Text='Checking asks GitHub for the newest Framesmith and companion releases. Nothing about you or your PC is sent. The addon updates through CurseForge (or your addon app); the companion can replace itself: the new copy is downloaded from GitHub, checked, and used the next time it starts (straight away from the tray).'/>
+            <DockPanel Margin='0,16,0,4'>
+              <Button x:Name='DepsRecheck' DockPanel.Dock='Right' Content='Look again'/>
+              <TextBlock Text='WHAT IT USES' Foreground='{StaticResource Dim}' FontSize='11' VerticalAlignment='Center'/>
+            </DockPanel>
+            <Border Background='{StaticResource Panel}' BorderBrush='{StaticResource Edge}' BorderThickness='1' CornerRadius='5' Padding='12,8'>
+              <StackPanel x:Name='DepsPanel'/>
+            </Border>
             <TextBlock Foreground='#5E6370' Margin='0,14,0,0' Text='Framesmith by generalwrex. MIT license.'/>
           </StackPanel>
         </ScrollViewer>
