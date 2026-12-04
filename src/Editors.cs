@@ -116,6 +116,25 @@ namespace Framesmith
             try { System.Diagnostics.Process.Start(e.Exe, string.Format(e.Args, target)); return true; }
             catch { return false; }
         }
+
+        // Opens one file at a line (the Errors tab). Each editor has its own way to say the line.
+        public static bool OpenAt(Editor e, string file, int line)
+        {
+            if (e == null || !File.Exists(e.Exe) || !File.Exists(file)) return false;
+            if (line < 1) line = 1;
+            string args;
+            switch (e.Id)
+            {
+                case "vscode": case "cursor": case "windsurf": case "vscodium": case "insiders":
+                    // the addon folder too, so the file opens inside its workspace
+                    args = "\"" + Path.GetDirectoryName(file) + "\" -g \"" + file + ":" + line + "\""; break;
+                case "zed": case "sublime": args = "\"" + file + ":" + line + "\""; break;
+                case "notepadpp": args = "-n" + line + " \"" + file + "\""; break;
+                default: args = "\"" + file + "\""; break;
+            }
+            try { System.Diagnostics.Process.Start(e.Exe, args); return true; }
+            catch { return false; }
+        }
     }
 
 }

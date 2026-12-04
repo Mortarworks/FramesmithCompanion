@@ -28,6 +28,16 @@
 //   FramesmithCompanion.exe --verify <exe> <release.json> --report <out.txt>   (size, SHA-256, --version)
 //   FramesmithCompanion.exe --install <new exe> [--target <exe>] --report <out.txt>  (the swap, no restart)
 //   FramesmithCompanion.exe --cleanup [--target <exe>] --report <out.txt>   (deletes leftover .old files)
+//   Advanced mode's tools:
+//   FramesmithCompanion.exe --toc-check <addon folder> [interface] --report <out.txt>
+//   FramesmithCompanion.exe --interface <game root> --report <out.txt>       (16001 from .build.info's 1.60.1)
+//   FramesmithCompanion.exe --lint <file.lua> --report <out.txt>             (block/bracket balance)
+//   FramesmithCompanion.exe --bump <file.toc> --report <out.txt>             (## Version x.y.z -> x.y.z+1)
+//   FramesmithCompanion.exe --package <addon folder> <out folder> --report <out.txt>
+//   FramesmithCompanion.exe --tga <image> <out.tga> [size] --report <out.txt>
+//   FramesmithCompanion.exe --new-addon <AddOns folder> <Name> [interface] --report <out.txt>
+//   FramesmithCompanion.exe --errors <game root> <SavedVariables folder> --report <out.txt>
+//   FramesmithCompanion.exe --git-commit <addon folder> <message> --report <out.txt>
 
 using System;
 using System.Collections.Generic;
@@ -94,6 +104,47 @@ namespace Framesmith
                 else if (args[0] == "--editors")
                 {
                     foreach (var e in Editors.Installed()) report.AppendLine(e.Id + "\t" + e.Name + "\t" + e.Exe + "\t" + (e.Folders ? "folders" : "files"));
+                }
+                else if (args[0] == "--toc-check")      // <addon folder> [interface]
+                {
+                    foreach (var i in Toc.Check(args[1], args.Length > 2 && !args[2].StartsWith("--") ? args[2] : null)) report.AppendLine(i);
+                    report.AppendLine("done");
+                }
+                else if (args[0] == "--interface")      // <game root>
+                {
+                    report.AppendLine(Toc.GameInterface(args[1]) ?? "unknown");
+                }
+                else if (args[0] == "--lint")           // <file.lua>
+                {
+                    foreach (var i in Lint.Check(args[1])) report.AppendLine(i);
+                    report.AppendLine("done");
+                }
+                else if (args[0] == "--bump")           // <file.toc>
+                {
+                    report.AppendLine(Toc.BumpVersion(args[1]) ?? "none");
+                }
+                else if (args[0] == "--package")        // <addon folder> <out folder>
+                {
+                    report.AppendLine(Packager.Zip(args[1], args[2]));
+                }
+                else if (args[0] == "--tga")            // <image> <out.tga> [size]
+                {
+                    int size = 0;
+                    if (args.Length > 3) int.TryParse(args[3], out size);
+                    report.AppendLine(Tga.Convert(args[1], args[2], size));
+                }
+                else if (args[0] == "--new-addon")      // <AddOns folder> <Name> [interface]
+                {
+                    report.AppendLine(Templates.NewAddon(args[1], args[2], args.Length > 3 && !args[3].StartsWith("--") ? args[3] : null, null));
+                }
+                else if (args[0] == "--errors")         // <game root> <SavedVariables folder>
+                {
+                    foreach (var x in Errors.Read(args[1], args[2])) report.AppendLine(x.Count + "\t" + x.Addon + "\t" + (x.File ?? "-") + ":" + x.Line + "\t" + x.Short);
+                    report.AppendLine("done");
+                }
+                else if (args[0] == "--git-commit")     // <addon folder> <message>
+                {
+                    report.AppendLine(GitTool.Commit(args[1], args[2]));
                 }
                 else if (args[0] == "--version")
                 {

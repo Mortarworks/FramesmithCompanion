@@ -4,12 +4,30 @@ The Windows side of [Framesmith](https://github.com/Mortarworks/Framesmith), the
 
 ## What it does
 
-### Simple and Advanced
-Same features, two ways to show them. The first start asks; the button at the top right switches any time.
-- **Simple**: friendly names and a line of help on every page.
-- **Advanced**: developer names (Build, Sync, Updates, SavedVariables, output dir, IDE, auto-build, push to inbox), a compact IDE-style window with monospace paths, an output log with timestamps (errors in red, copy, clear) and a status bar showing the watcher and auto-build state. Help moves into tooltips.
+### Simple, Advanced, and themes
+The first start asks for both; change them any time.
+- **Simple**: build your exports, sync designs back, open them in your editor. Friendly names and a line of help on every page.
+- **Advanced**: everything in Simple plus the dev tools below (Errors, Tools, Data tabs), developer names (Build, Sync, SavedVariables, output dir, IDE, auto-build, push to inbox), an output log with timestamps (errors red, warnings yellow, copy, clear) and a status line (watcher, auto-build, error count). Help moves into tooltips.
+- **Theme** is only the look and works with either mode: **Gold**, or **IDE** (dark editor look, monospace paths, square tabs, blue status bar).
 
-Shortcuts work in both: **Ctrl+B** build, **Ctrl+E** open in your IDE, **Ctrl+P** push Design.lua to the inbox, **F5** reload, **Ctrl+U** check for updates, **Ctrl+1/2/3** switch tabs.
+Shortcuts: **Ctrl+B** build, **Ctrl+E** open in your IDE, **Ctrl+P** push Design.lua to the inbox, **F5** reload, **Ctrl+U** check for updates, **Ctrl+K** run checks (Advanced), **Ctrl+1..6** switch tabs.
+
+### Advanced: Errors tab
+- Lists the errors the game saved: BugGrabber/BugSack's list, plus any addon that keeps its own `errors` list in its saved data (like Framesmith). Same error counted once, newest first, filter box.
+- Each error's `Interface/AddOns/X/file.lua:123` becomes a real file and line. Double-click (or Enter) opens it in your IDE right at that line: VS Code, Cursor, Windsurf, VSCodium, Zed, Sublime and Notepad++ all jump to the line.
+- Reloads by itself when the game saves (on /reload or logout) and says how many new ones came in.
+
+### Advanced: Tools tab
+Pick an addon, then:
+- **Check TOC + Lua**: `## Interface` against your installed game (read from the install, e.g. 1.60.1 -> 16001), files the .toc lists that don't exist, .lua files nothing loads (it follows .xml includes), missing Title/Version, `/` in paths, a .toc named wrong. The Lua check catches a missing or stray `end`/`until` and unclosed brackets, with file:line. Can run after every build.
+- **Git**: commit now, or after every build. The repo data goes in `%APPDATA%\Framesmith Companion\repos`, so there's never a `.git` folder inside the game folder.
+- **Release zip**: `Folder\...` inside, version in the file name, leaves out .git, tests, tools, .pkgmeta `ignore:` entries and Framesmith's Design.lua. Can bump `## Version` first.
+- **New addon**: folder with a .toc (your game's interface) and a starter .lua (ADDON_LOADED, saved data, slash command).
+- **Image to TGA**: PNG/JPG to a 32-bit TGA in the addon's Media folder, power-of-two size (or pick one). Prints the path to use in code.
+
+### Advanced: Data tab
+- **SavedVariables viewer**: every account and character saved data file as a tree, search keys and values, copy any value as Lua. Read-only.
+- **Backups**: every backup the companion made before writing, with Restore (what's there now gets backed up first), Open folder, Delete.
 
 The sections below use Simple's names.
 
@@ -67,6 +85,15 @@ For scripts and tests. Every one takes `--report <out.txt>` to write its result 
 | `--verify <exe> <release.json>` | Checks a downloaded exe (size, SHA-256, `--version`) |
 | `--install <new exe> [--target <exe>]` | Just the swap, no restart |
 | `--cleanup [--target <exe>]` | Deletes leftover `.old` files from an update |
+| `--toc-check <addon folder> [interface]` | TOC check |
+| `--interface <game root>` | The game's interface number |
+| `--lint <file.lua>` | Lua block and bracket check |
+| `--bump <file.toc>` | Bumps `## Version` |
+| `--package <addon folder> <out folder>` | Release zip |
+| `--tga <image> <out.tga> [size]` | Image to TGA |
+| `--new-addon <AddOns folder> <Name> [interface]` | New addon from the template |
+| `--errors <game root> <SavedVariables folder>` | Saved game errors |
+| `--git-commit <addon folder> <message>` | Commit (repo outside the folder) |
 
 `--tray` starts it hidden in the tray.
 
@@ -78,7 +105,7 @@ Only Windows is needed: it uses the C# compiler and WPF that ship with Windows (
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-The exe lands in `bin\`. The version comes from `VERSION` (or `-Version x.y.z`). `tests\run-update.ps1` tests the update side and the command line (expect `problems: 0`).
+The exe lands in `bin\`. The version comes from `VERSION` (or `-Version x.y.z`). `tests\run-update.ps1` tests the update side, `tests\run-tools.ps1` the Advanced tools on a fake game folder (both expect `problems: 0`).
 
 Code is split by part: `src\*.cs` (Companion.Exports, .Editor, .Watching and .Updates for the tabs; Updates, Editors, Exports, Inbox, Game, Prefs, LuaReader for the work) and the window layouts in `src\Ui\*.xaml`.
 

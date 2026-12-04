@@ -43,7 +43,8 @@ namespace Framesmith { public static class Build { public const string Version =
 $icon = Join-Path $here "assets\framesmith.ico"
 $iconArg = if (Test-Path $icon) { "/win32icon:$icon" } else { "" }
 $refs = @("/r:$wpf\PresentationFramework.dll", "/r:$wpf\PresentationCore.dll", "/r:$wpf\WindowsBase.dll", "/r:$fw\System.Xaml.dll",
-  "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.Core.dll", "/r:System.Web.Extensions.dll")
+  "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.Core.dll", "/r:System.Web.Extensions.dll",
+  "/r:$fw\System.IO.Compression.dll", "/r:$fw\System.IO.Compression.FileSystem.dll")
 $sources = @(Get-ChildItem (Join-Path $here "src") -Recurse -Filter *.cs | ForEach-Object { $_.FullName })
 # the windows' .xaml files go into the exe as Framesmith.Ui.<name>.xaml (loaded by Ui.Load)
 $xaml = @(Get-ChildItem (Join-Path $here "src\Ui") -Filter *.xaml | ForEach-Object { "/resource:$($_.FullName),Framesmith.Ui.$($_.Name)" })

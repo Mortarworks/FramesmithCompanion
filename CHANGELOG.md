@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Mode and theme are separate now. Theme is just the look (Gold or IDE) and works in both modes; pick it in About/Settings
+- Advanced mode actually does more:
+  - **Errors** tab: errors the game saved (BugGrabber/BugSack, or any addon's own errors list), counted, filtered, opened in your editor at the exact line
+  - **Tools** tab: TOC check (interface vs your game, missing files, files that never load) and a Lua check (missing end, stray end, brackets), after every build if you want; git commit on build (repo kept outside the game folder); release zip (respects .pkgmeta ignore, can bump the version); new addon from a template; image to TGA texture
+  - **Data** tab: browse any SavedVariables file (account or character) as a tree, search it, copy values; every backup the companion made, with restore
+- Ctrl+K runs the checks, Ctrl+1..6 jump to tabs
+
 ## 0.2.0
 
 - Simple and Advanced mode. First start asks which you want, the button at the top right switches any time

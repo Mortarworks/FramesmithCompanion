@@ -32,6 +32,9 @@ jobs:
           $out = ./tests/run-update.ps1 | Out-String
           $out
           if ($out -notmatch 'problems: 0') { throw "update tests failed" }
+          $out = ./tests/run-tools.ps1 | Out-String
+          $out
+          if ($out -notmatch 'problems: 0') { throw "tools tests failed" }
       - name: Release
         shell: powershell
         run: |

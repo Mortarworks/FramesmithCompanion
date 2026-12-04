@@ -59,7 +59,8 @@ namespace Framesmith
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             app.Resources.MergedDictionaries.Add((ResourceDictionary)Ui.Load("Styles"));
             advanced = ModeIsAdvanced();
-            if (advanced) app.Resources.MergedDictionaries.Add((ResourceDictionary)Ui.Load("StylesIde"));
+            ideTheme = ThemeIsIde();
+            if (ideTheme) app.Resources.MergedDictionaries.Add((ResourceDictionary)Ui.Load("StylesIde"));
             win = (Window)Ui.Load("MainWindow");
             Find<Image>("Logo").Source = Ui.Logo();
             status = Find<TextBlock>("Status");
@@ -123,6 +124,7 @@ namespace Framesmith
             ScanDesigns();
             WatchSaved();
             WatchDesigns();
+            if (advanced) RefreshAdvanced();
             MakeTray();
             SetupUpdates();
             if (updatedFrom != null) Say("Updated the companion from " + updatedFrom + " to " + Build.Version + ".");

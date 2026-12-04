@@ -63,6 +63,7 @@ namespace Framesmith
             string design;
             if (x.Files.TryGetValue("Design.lua", out design)) lastHash[x.Folder] = Text.Hash(design.Replace("\r\n", "\n").Replace("\n", "\r\n"));
             ScanDesigns();
+            AfterBuild(x.Folder);
             if (openCodeBox.IsChecked == true)
             {
                 var ed = editorBox.SelectedItem as Editor;
