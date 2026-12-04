@@ -117,7 +117,9 @@ namespace Framesmith
             foreach (var x in Directory.GetFiles(addonDir, "*.xml", SearchOption.AllDirectories))
             {
                 var text = File.ReadAllText(x);
-                var baseDir = Path.GetDirectoryName(x).Substring(addonDir.TrimEnd('\\').Length).TrimStart('\\');
+                // relative first: GetDirectoryName on the full path can expand 8.3 short names and change its length
+                var relX = x.Substring(addonDir.TrimEnd('\\').Length + 1);
+                var baseDir = Path.GetDirectoryName(relX) ?? "";
                 foreach (Match m in Regex.Matches(text, "file\\s*=\\s*\"([^\"]+)\""))
                     if (string.Equals(Path.Combine(baseDir, m.Groups[1].Value.Replace('/', '\\')), rel, StringComparison.OrdinalIgnoreCase)) return true;
             }
