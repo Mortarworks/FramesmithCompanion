@@ -194,7 +194,18 @@ namespace Framesmith
                 else if (args[0] == "--mock-download")  // node | mockery
                 {
                     Action<string> say = t => report.AppendLine(t);
-                    report.AppendLine("got " + (args[1] == "node" ? Mock.DownloadNode(say) : Mock.DownloadMockery(say)));
+                    var got = args[1] == "node" ? Mock.DownloadNode(say) : Mock.DownloadMockery(say);
+                    report.AppendLine("got " + got);
+                    // a fresh Mockery has no API docs: get them now (Node needed; --no-docs skips it)
+                    var node = Mock.FindNode();
+                    if (args[1] != "node" && !args.Contains("--no-docs") && node != null && !Mock.HasDocs(got))
+                        using (var p = System.Diagnostics.Process.Start(Mock.UpdateDocs(node, got)))
+                        {
+                            var err = p.StandardError.ReadToEndAsync();
+                            p.StandardOutput.ReadToEnd();
+                            p.WaitForExit();
+                            report.AppendLine("docs " + (Mock.HasDocs(got) ? "there" : "missing (exit " + p.ExitCode + ") " + err.Result.Trim()));
+                        }
                 }
                 else if (args[0] == "--mock-run" || args[0] == "--mock-docs")  // --mock-run <addon folder> [--test folder]; both [--node exe] [--mockery folder]
                 {

@@ -20,7 +20,7 @@ namespace Framesmith
         TextBox mockOut;
         string nodeExe, mockeryDir;
         System.Diagnostics.Process mockProc, mockLive;
-        bool fetching;
+        bool fetching, docsTried;
 
         void SetupMock()
         {
@@ -80,7 +80,7 @@ namespace Framesmith
             Find<TextBlock>("MockNode").Text = nodeExe == null ? "not found (Get Node + Mockery downloads it, about 30 MB)" : (nv ?? "?") + "   " + nodeExe;
             var mv = mockeryDir != null ? Mock.MockeryVersion(mockeryDir) : null;
             Find<TextBlock>("MockWhere").Text = mockeryDir == null ? "not found (Get Node + Mockery downloads it from GitHub)" :
-                (mv != null ? mv + "   " : "") + mockeryDir + (Mock.HasDocs(mockeryDir) ? "" : "   (no API docs yet: Update API docs)");
+                (mv != null ? mv + "   " : "") + mockeryDir + (Mock.HasDocs(mockeryDir) ? "" : "   (no API docs yet: Run test gets them first, or press Update API docs)");
             Find<Button>("MockGet").Visibility = nodeExe == null || mockeryDir == null ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -173,6 +173,8 @@ namespace Framesmith
             if (addonDir == null || quiet) return;
             if (nodeExe == null || mockeryDir == null) { GetMockTools(() => RunMock(addonDir)); return; }
             if (mockProc != null && !mockProc.HasExited) { Say("a mock test is already running"); return; }
+            // a Mockery without API docs checks less: get them once (if that fails, the next run goes without)
+            if (!Mock.HasDocs(mockeryDir) && !docsTried) { docsTried = true; RunDocs(() => RunMock(addonDir)); return; }
             var name = Path.GetFileName(addonDir);
             mockOut.Clear();
             MockLine("> mock test " + name);

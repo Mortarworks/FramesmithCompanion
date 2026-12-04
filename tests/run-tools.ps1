@@ -182,9 +182,14 @@ if ($git) {
 
 # 10. Addon Mockery: download it (checked against GitHub's SHA-256) into a scratch data folder, then run
 #     a clean addon (0 problems) and one that errors when it loads (problems found). Node from the PC.
+#     Locally it also gets the API docs right after (skipped on GitHub's runners: unauthenticated API limits).
 $env:FRAMESMITH_DATA = Join-Path $work "data"
-$r = (Run-Exe @("--mock-download", "mockery")).text
-Expect "mockery downloaded and checked" $r 'got .*AddonMockeryForever'
+$dl = @("--mock-download", "mockery"); if ($env:GITHUB_ACTIONS) { $dl += "--no-docs" }
+$r = (Run-Exe $dl).text
+Expect "mockery downloaded and checked, the new copy is used" $r 'got .*\\data\\mockery\\'
+$fresh = if ($r -match '(?m)^got (.+)$') { $Matches[1].Trim() } else { '' }
+if (-not $env:GITHUB_ACTIONS -and $r -notmatch 'docs ') { "skip  no Node on this PC for the API docs" }
+elseif (-not $env:GITHUB_ACTIONS) { Expect "mockery: API docs fetched right after" $r 'docs there' }
 $f = (Run-Exe @("--mock-find")).text
 Expect "mockery found after download" $f 'mockery .*AddonMockeryForever'
 if ($f -match 'node none') { "skip  no Node on this PC for the mock runs" }
@@ -192,13 +197,13 @@ else {
   $ok = Join-Path $addOns "MockOk"
   Put "$ok\MockOk.toc" "## Interface: 16001`r`n## Title: MockOk`r`n## Version: 1.0.0`r`n`r`nMockOk.lua`r`n"
   Put "$ok\MockOk.lua" "local f = CreateFrame(`"Frame`", `"MockOkFrame`", UIParent)`r`nf:SetSize(100, 50)`r`nf:SetPoint(`"CENTER`")`r`n"
-  $r = (Run-Exe @("--mock-run", (Q $ok))).text
+  $r = (Run-Exe @("--mock-run", (Q $ok), "--mockery", (Q $fresh))).text
   Expect "mock: clean addon has 0 problems" $r 'counted problems: 0'
   Expect "mock: scenes page written" $r 'page .*MockOk-scenes\.html'
   $bad = Join-Path $addOns "MockBad"
   Put "$bad\MockBad.toc" "## Interface: 16001`r`n## Title: MockBad`r`n## Version: 1.0.0`r`n`r`nMockBad.lua`r`n"
   Put "$bad\MockBad.lua" "local t = nil`r`nprint(t.boom)`r`n"
-  $r = (Run-Exe @("--mock-run", (Q $bad))).text
+  $r = (Run-Exe @("--mock-run", (Q $bad), "--mockery", (Q $fresh))).text
   Expect "mock: the error is found" $r 'counted problems: [1-9]'
   Expect "mock: says where" $r 'MockBad\.lua:2'
 }
@@ -218,5 +223,18 @@ $env:FRAMESMITH_TEST_NET_RELEASE = '379893'
 $r = (Run-Exe @("--deps", "--game", (Q $root))).text
 Expect "deps: 4.5.2 works but says 4.8 is better" $r "net`tok`t4\.5\.2 \(release 379893\), works, 4\.8 is better"
 $env:FRAMESMITH_TEST_NET_RELEASE = ''
+
+# 12. deep download folders (Windows' 260-character limit): Node from a deep folder works (only node.exe is
+#     unpacked, not npm's deep node_modules); a folder too deep for Mockery says so and what to do
+$deep = Join-Path $work ("deep\" + ("d" * 60) + "\" + ("e" * 50))
+$env:FRAMESMITH_DATA = $deep
+$r = (Run-Exe @("--mock-download", "node")).text
+Expect "node: downloads into a deep folder ($($deep.Length) chars)" $r 'got .*node\.exe'
+Expect "node: only node.exe unpacked" ([string]@(Get-ChildItem (Join-Path $deep "node") -Recurse -File).Count) '^[12]$'
+$deeper = Join-Path $deep ("f" * 70)
+$env:FRAMESMITH_DATA = $deeper
+$r = (Run-Exe @("--mock-download", "mockery", "--no-docs")).text
+Expect "mockery: too deep folder gets a clear message ($($deeper.Length) chars)" $r '260-character path limit.*FRAMESMITH_DATA'
+$env:FRAMESMITH_DATA = ''
 
 "problems: $script:problems"

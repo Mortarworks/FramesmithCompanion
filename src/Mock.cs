@@ -130,22 +130,41 @@ namespace Framesmith
 
         static string Sha256(byte[] b) { using (var h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(b)).Replace("-", "").ToLowerInvariant(); }
 
-        static void Unzip(byte[] zip, string dest)
+        // keep: which entries to take (entry name with / separators); null = all
+        static void Unzip(byte[] zip, string dest, Func<string, bool> keep = null)
         {
-            if (Directory.Exists(dest)) Directory.Delete(dest, true);
-            Directory.CreateDirectory(dest);
-            var full = Path.GetFullPath(dest) + Path.DirectorySeparatorChar;
             using (var z = new ZipArchive(new MemoryStream(zip)))
-                foreach (var e in z.Entries)
+            {
+                var entries = z.Entries.Where(e => keep == null || keep(e.FullName.Replace('\\', '/'))).ToList();
+                // Windows' 260-character path limit: say so up front, with what to do, instead of failing halfway
+                var longest = entries.Select(e => e.FullName).OrderByDescending(n => n.Length).FirstOrDefault() ?? "";
+                var total = Path.GetFullPath(dest).Length + 1 + longest.Length;
+                if (total >= 259) throw new InvalidOperationException(TooDeep(dest, total));
+                if (Directory.Exists(dest)) Directory.Delete(dest, true);
+                Directory.CreateDirectory(dest);
+                var full = Path.GetFullPath(dest) + Path.DirectorySeparatorChar;
+                foreach (var e in entries)
                 {
                     // some zips (PowerShell's) use \ in entry names, folders end with \ or /
                     var name = e.FullName.Replace('\\', '/');
-                    var target = Path.GetFullPath(Path.Combine(dest, name.Replace('/', Path.DirectorySeparatorChar)));
-                    if (!target.StartsWith(full, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("the zip has a path outside its folder: " + e.FullName);
-                    if (name.EndsWith("/")) { Directory.CreateDirectory(target); continue; }
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    e.ExtractToFile(target, true);
+                    string target;
+                    try
+                    {
+                        target = Path.GetFullPath(Path.Combine(dest, name.Replace('/', Path.DirectorySeparatorChar)));
+                        if (!target.StartsWith(full, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("the zip has a path outside its folder: " + e.FullName);
+                        if (name.EndsWith("/")) { Directory.CreateDirectory(target); continue; }
+                        Directory.CreateDirectory(Path.GetDirectoryName(target));
+                        e.ExtractToFile(target, true);
+                    }
+                    catch (PathTooLongException) { throw new InvalidOperationException(TooDeep(dest, full.Length + name.Length)); }
                 }
+            }
+        }
+
+        static string TooDeep(string dest, int total)
+        {
+            return "the download folder is too deep for Windows' 260-character path limit (" + total + " characters with the files in the zip): " + dest +
+                ". Set the FRAMESMITH_DATA environment variable to a short folder (like C:\\Framesmith) and start the companion again.";
         }
 
         // Node: SHASUMS256.txt names the win-x64 zip and its hash. Returns node.exe.
@@ -160,7 +179,8 @@ namespace Framesmith
             var zip = Get(NodeDist + m.Groups[2].Value, hosts, 120L << 20);
             if (Sha256(zip) != m.Groups[1].Value) throw new InvalidOperationException("Node's download doesn't match nodejs.org's SHA-256, not used");
             var dest = Path.Combine(NodeHome, "v" + m.Groups[3].Value);
-            Unzip(zip, dest);
+            // the mock only runs node.exe; npm's deep node_modules paths are left out (they hit the path limit)
+            Unzip(zip, dest, n => Regex.IsMatch(n, @"^[^/]+/(node\.exe|LICENSE)$", RegexOptions.IgnoreCase));
             var node = Downloaded(NodeHome, "node.exe");
             if (node == null) throw new InvalidOperationException("node.exe wasn't in Node's zip");
             say("Node " + m.Groups[3].Value + " is in " + Path.GetDirectoryName(node));
@@ -191,8 +211,10 @@ namespace Framesmith
             if (Sha256(zip) != digest.Substring(7).ToLowerInvariant()) throw new InvalidOperationException("the zip doesn't match GitHub's SHA-256, not used");
             var dest = Path.Combine(MockHome, tag);
             Unzip(zip, dest);
-            var dir = FindMockery(null);
-            if (dir == null) throw new InvalidOperationException("src\\addonmock.js wasn't in the zip");
+            // the copy just unpacked (FindMockery would prefer one the user already has)
+            var js = Downloaded(MockHome, Path.Combine("src", "addonmock.js"));
+            if (js == null) throw new InvalidOperationException("src\\addonmock.js wasn't in the zip");
+            var dir = Path.GetDirectoryName(Path.GetDirectoryName(js));
             try { File.WriteAllText(Path.Combine(dir, ".framesmith-version"), Versions.Clean(tag)); } catch { }
             say("Addon Mockery Forever " + tag + " is in " + dir);
             return dir;

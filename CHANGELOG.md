@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- Node download only unpacks node.exe (that's all the mock runs), so a long user name or data folder no longer hits Windows' 260-character path limit. If a folder is still too deep, it says so and tells you to set FRAMESMITH_DATA to a short folder
+- Run test gets Forever's API docs first when your Mockery has none yet (a fresh download from the command line didn't have them)
+- After a Mockery download the companion uses that copy, not an older one it found elsewhere
+
 ## 0.4.1
 
 - Checks everything it needs. If .NET Framework is older than 4.5 it says so when it starts and offers Microsoft's download page (4.8 recommended, Windows 10 and 11 already have it)
