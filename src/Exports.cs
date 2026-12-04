@@ -33,7 +33,8 @@ namespace Framesmith
         public string Version { get; set; }
         public DateTime At { get; set; }
         public SortedDictionary<string, string> Files = new SortedDictionary<string, string>();
-        public string What { get { return Kind == "addon" ? "Whole addon" : ".lua file"; } }
+        public static bool Dev;   // Advanced mode's names
+        public string What { get { return Kind == "addon" ? (Dev ? "addon" : "Whole addon") : (Dev ? "lua" : ".lua file"); } }
         public string Saved { get { return At == DateTime.MinValue ? "" : At.ToString("yyyy-MM-dd HH:mm"); } }
         public string FileList { get { return string.Join(", ", Files.Keys.ToArray()); } }
     }

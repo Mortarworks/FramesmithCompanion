@@ -74,7 +74,8 @@ namespace Framesmith
         public string Changed { get { return changed; } set { changed = value; Notify("Changed"); } }
         public string Sent { get { return sent; } set { sent = value; Notify("Sent"); } }
         public bool Always { get { return always; } set { always = value; Notify("Always"); Notify("AlwaysText"); } }
-        public string AlwaysText { get { return always ? "Always send" : "Ask"; } }
+        public static bool Dev;   // Advanced mode's names
+        public string AlwaysText { get { return always ? (Dev ? "auto-push" : "Always send") : (Dev ? "prompt" : "Ask"); } }
         public event PropertyChangedEventHandler PropertyChanged;
         void Notify(string p) { var h = PropertyChanged; if (h != null) h(this, new PropertyChangedEventArgs(p)); }
     }

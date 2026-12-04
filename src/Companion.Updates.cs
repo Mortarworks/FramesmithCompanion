@@ -202,7 +202,7 @@ namespace Framesmith
             Application.Current.Shutdown();
         }
 
-        void Say(string text) { status.Text = text; }
+        void Say(string text) { status.Text = text; Log(text); }
 
         void BrowseSaved()
         {

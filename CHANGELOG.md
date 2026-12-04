@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Simple and Advanced mode. First start asks which you want, the button at the top right switches any time
+- Advanced is for devs: Build / Sync / Updates, SavedVariables, output dir, IDE, auto-build, push to inbox. Compact IDE look, monospace paths, output log with timestamps (errors in red, copy, clear), blue status bar with watch and auto-build state
+- Keyboard shortcuts in both modes: Ctrl+B build, Ctrl+E open in IDE, Ctrl+P push, F5 reload, Ctrl+U check for updates, Ctrl+1/2/3 tabs
+
 ## 0.1.1
 
 - Framesmith's new icon on the companion: the exe, the window, the tray and the pop-up

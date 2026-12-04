@@ -58,6 +58,8 @@ namespace Framesmith
             var app = new Application();
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             app.Resources.MergedDictionaries.Add((ResourceDictionary)Ui.Load("Styles"));
+            advanced = ModeIsAdvanced();
+            if (advanced) app.Resources.MergedDictionaries.Add((ResourceDictionary)Ui.Load("StylesIde"));
             win = (Window)Ui.Load("MainWindow");
             Find<Image>("Logo").Source = Ui.Logo();
             status = Find<TextBlock>("Status");
@@ -108,6 +110,7 @@ namespace Framesmith
             trayBox.IsChecked = Prefs.On("tray", true);
             trayBox.Checked += (s, e) => Prefs.Set("tray", true);
             trayBox.Unchecked += (s, e) => Prefs.Set("tray", false);
+            SetupMode();
 
             var root = Game.FindRoot();
             var saved = Game.SavedFiles(root);
@@ -136,7 +139,7 @@ namespace Framesmith
             win.Closed += (s, e) => Quit();
             var shot = Environment.GetEnvironmentVariable("FRAMESMITH_SHOT");
             if (!string.IsNullOrEmpty(shot)) Shot(shot, Environment.GetEnvironmentVariable("FRAMESMITH_SHOT_TAB"));
-            else if (!startHidden) win.Show();
+            else if (!startHidden) { win.Show(); win.Dispatcher.BeginInvoke(new Action(MaybeAskMode), DispatcherPriority.ApplicationIdle); }
             app.Run();
         }
 
@@ -150,7 +153,7 @@ namespace Framesmith
             win.WindowStartupLocation = WindowStartupLocation.Manual;
             win.Left = -20000; win.Top = -20000;
             if (!string.IsNullOrEmpty(tab))
-                foreach (var t in FindAll<TabItem>(win)) if ((t.Header as string) == tab) t.IsSelected = true;
+                foreach (var t in FindAll<TabItem>(win)) if ((t.Header as string) == tab || t.Name == tab) t.IsSelected = true;
             win.Show();
             Later("shot", 4000, () =>
             {
@@ -161,7 +164,9 @@ namespace Framesmith
                 using (var dc = dv.RenderOpen())
                 {
                     dc.DrawRectangle(win.Background, null, new Rect(0, 0, win.ActualWidth, win.ActualHeight));
-                    dc.DrawRectangle(new System.Windows.Media.VisualBrush(root), null, new Rect(root.TranslatePoint(new Point(0, 0), win), new Size(root.ActualWidth, root.ActualHeight)));
+                    // Viewbox = the whole element, so its outer margins aren't trimmed off
+                    var vb = new System.Windows.Media.VisualBrush(root) { ViewboxUnits = System.Windows.Media.BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, root.ActualWidth, root.ActualHeight) };
+                    dc.DrawRectangle(vb, null, new Rect(root.TranslatePoint(new Point(0, 0), win), new Size(root.ActualWidth, root.ActualHeight)));
                 }
                 rtb.Render(dv);
                 var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();

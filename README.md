@@ -4,6 +4,15 @@ The Windows side of [Framesmith](https://github.com/Mortarworks/Framesmith), the
 
 ## What it does
 
+### Simple and Advanced
+Same features, two ways to show them. The first start asks; the button at the top right switches any time.
+- **Simple**: friendly names and a line of help on every page.
+- **Advanced**: developer names (Build, Sync, Updates, SavedVariables, output dir, IDE, auto-build, push to inbox), a compact IDE-style window with monospace paths, an output log with timestamps (errors in red, copy, clear) and a status bar showing the watcher and auto-build state. Help moves into tooltips.
+
+Shortcuts work in both: **Ctrl+B** build, **Ctrl+E** open in your IDE, **Ctrl+P** push Design.lua to the inbox, **F5** reload, **Ctrl+U** check for updates, **Ctrl+1/2/3** switch tabs.
+
+The sections below use Simple's names.
+
 ### Exports tab
 - In game you Export, pick "Save for the Windows companion", then /reload. The companion reads Framesmith's saved data and lists every saved export (folder, project, what kind, when, which files).
 - **Write to AddOns** writes the addon into your `Interface\AddOns` folder. Files that are already there get backed up first.
