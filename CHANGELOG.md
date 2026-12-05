@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+
+- Writes addons Framesmith splits into files in subfolders (UI\Showcase.lua, Core\Init.lua...): makes the folders, backs up and restores them with their subfolders, and still refuses any path that would land outside the addon folder
+- Exports list shows those paths in its Files column
+
 ## 0.4.2
 
 - Node download only unpacks node.exe (that's all the mock runs), so a long user name or data folder no longer hits Windows' 260-character path limit. If a folder is still too deep, it says so and tells you to set FRAMESMITH_DATA to a short folder

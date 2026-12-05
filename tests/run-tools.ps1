@@ -240,4 +240,55 @@ $r = (Run-Exe @("--mock-download", "mockery", "--no-docs")).text
 Expect "mockery: a folder name past the limit itself, same message ($($env:FRAMESMITH_DATA.Length) chars)" $r '260-character path limit.*FRAMESMITH_DATA'
 $env:FRAMESMITH_DATA = ''
 
+# 13. split exports: files in subfolders (UI\Showcase.lua, Core\Init.lua) are written, backed up with their
+#     subfolders, recognized as Framesmith's, and paths that leave the addon folder are refused
+$svFile = Join-Path $sv "Framesmith.lua"
+Put $svFile @'
+FramesmithDB = {
+  ["exports"] = {
+    ["Split"] = { ["folder"] = "Split", ["kind"] = "addon", ["project"] = "Split", ["at"] = 1764800000,
+      ["order"] = { "Core\\Init.lua", "UI\\Showcase.lua", "Core\\Logic.lua" },
+      ["files"] = {
+        ["Split.toc"] = "## Interface: 16001\n## Title: Split\n## Notes: Made with Framesmith\nCore\\Init.lua\nUI\\Showcase.lua\nCore\\Logic.lua\n",
+        ["Design.lua"] = "--[=[ Framesmith design ]=]\nreturn {}\n",
+        ["Core\\Init.lua"] = "-- Made with Framesmith\nlocal ADDON, ns = ...\n",
+        ["Core\\Logic.lua"] = "-- Made with Framesmith\nlocal x = 1\n",
+        ["UI\\Showcase.lua"] = "-- Made with Framesmith\nlocal f = CreateFrame(\"Frame\")\n",
+      },
+    },
+    ["EvilUp"] = { ["folder"] = "EvilUp", ["kind"] = "addon", ["files"] = { ["..\\Evil.lua"] = "x" } },
+    ["EvilDot"] = { ["folder"] = "EvilDot", ["kind"] = "addon", ["files"] = { ["UI\\..\\..\\Evil.lua"] = "x" } },
+    ["EvilDrive"] = { ["folder"] = "EvilDrive", ["kind"] = "addon", ["files"] = { ["C:\\Evil.lua"] = "x" } },
+    ["EvilRoot"] = { ["folder"] = "EvilRoot", ["kind"] = "addon", ["files"] = { ["\\Evil.lua"] = "x" } },
+    ["EvilSlash"] = { ["folder"] = "EvilSlash", ["kind"] = "addon", ["files"] = { ["UI/Evil.lua"] = "x" } },
+    ["EvilExt"] = { ["folder"] = "EvilExt", ["kind"] = "addon", ["files"] = { ["UI\\Evil.exe"] = "x" } },
+  },
+}
+'@
+$r = (Run-Exe @("--list", (Q $svFile))).text
+Expect "split: export with subfolder files passes the check" $r "Split`taddon`tSplit`tCore\\Init\.lua, Core\\Logic\.lua, Design\.lua, Split\.toc, UI\\Showcase\.lua`tok"
+foreach ($evil in "EvilUp", "EvilDot", "EvilDrive", "EvilRoot", "EvilSlash", "EvilExt") {
+  Expect "split: $evil refused" $r "$evil`taddon`t.*isn't allowed"
+}
+$r = Run-Exe @("--write", (Q $svFile), (Q $addOns), "EvilDot")
+Expect "split: writing a refused export fails" "$($r.code) $($r.text)" "^[1-9].*isn't allowed"
+Expect "split: nothing written outside AddOns" ([string](Test-Path (Join-Path (Split-Path $addOns) "Evil.lua"))) 'False'
+$split = Join-Path $addOns "Split"
+$backups = Join-Path $env:TEMP "Framesmith backups"
+Get-ChildItem $backups -Directory -Filter "Split-*" -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
+$r = (Run-Exe @("--write", (Q $svFile), (Q $addOns), "Split")).text
+Expect "split: wrote 5 files" $r 'Wrote 5 file'
+Expect "split: UI\Showcase.lua written" ([string](Test-Path "$split\UI\Showcase.lua")) 'True'
+Expect "split: Core\Init.lua and Core\Logic.lua written" ([string]((Test-Path "$split\Core\Init.lua") -and (Test-Path "$split\Core\Logic.lua"))) 'True'
+Expect "split: CRLF line ends in subfolder files" ([IO.File]::ReadAllText("$split\UI\Showcase.lua")) "Framesmith`r`nlocal f"
+Expect "split: recognized as Framesmith's (subfolders checked)" (Run-Exe @("--made-by", (Q $split))).text '^framesmith'
+Put "$split\Core\Mine.lua" "-- my own code`r`n"
+Expect "split: a hand-written file in a subfolder is noticed" (Run-Exe @("--made-by", (Q $split))).text 'not framesmith'
+Start-Sleep -Milliseconds 1100
+$r = (Run-Exe @("--write", (Q $svFile), (Q $addOns), "Split")).text
+Expect "split: second write keeps a backup" $r 'old files kept in .*Split-\d{8}-\d{6}'
+$bk = Get-ChildItem $backups -Directory -Filter "Split-*" | Sort-Object Name | Select-Object -Last 1
+Expect "split: backup has the subfolders" ([string]((Test-Path "$($bk.FullName)\UI\Showcase.lua") -and (Test-Path "$($bk.FullName)\Core\Mine.lua"))) 'True'
+Get-ChildItem $backups -Directory -Filter "Split-*" | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
+
 "problems: $script:problems"

@@ -93,7 +93,8 @@ For scripts and tests. Every one takes `--report <out.txt>` to write its result 
 | Switch | What it does |
 | --- | --- |
 | `--list <Framesmith.lua>` | Lists the exports in a saved data file |
-| `--write <Framesmith.lua> <AddOns folder> <export folder>` | Writes one export |
+| `--write <Framesmith.lua> <AddOns folder> <export folder>` | Writes one export (files in subfolders too) |
+| `--made-by <addon folder>` | Says whether every file in it (subfolders too) was made by Framesmith |
 | `--send <AddOns folder> <addon folder>` | Sends an addon's Design.lua to Framesmith's inbox |
 | `--editors` | Lists the code editors it found |
 | `--version` | Prints the companion's version |

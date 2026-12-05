@@ -76,7 +76,7 @@ namespace Framesmith
             if (x == null) return;
             var lua = x.Files.Keys.FirstOrDefault(k => k.EndsWith(".lua") && k != "Design.lua");
             if (lua == null) return;
-            var d = new SaveFileDialog { FileName = lua, Filter = "Lua|*.lua" };
+            var d = new SaveFileDialog { FileName = Path.GetFileName(lua), Filter = "Lua|*.lua" };
             if (d.ShowDialog(win) == true)
             {
                 File.WriteAllText(d.FileName, x.Files[lua].Replace("\r\n", "\n").Replace("\n", "\r\n"), Text.Utf8);

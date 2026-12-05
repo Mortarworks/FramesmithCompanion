@@ -198,7 +198,7 @@ namespace Framesmith
         public string Folder { get; set; }
         public DateTime At { get; set; }
         public string When { get { return At.ToString("yyyy-MM-dd HH:mm:ss"); } }
-        public string FileList { get { try { return string.Join(", ", Directory.GetFiles(Path).Select(System.IO.Path.GetFileName).ToArray()); } catch { return ""; } } }
+        public string FileList { get { try { return string.Join(", ", Exports.FilesUnder(Path).ToArray()); } catch { return ""; } } }
     }
 
     public static class Backups
@@ -225,15 +225,14 @@ namespace Framesmith
         public static string Restore(Backup b, string addOns)
         {
             var dir = Path.Combine(addOns, b.Folder);
-            if (Directory.Exists(dir) && Directory.GetFiles(dir).Length > 0)
+            if (Directory.Exists(dir) && Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Length > 0)
             {
                 var now = Path.Combine(Root, b.Folder + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
                 Directory.CreateDirectory(now);
-                foreach (var f in Directory.GetFiles(dir)) File.Copy(f, Path.Combine(now, Path.GetFileName(f)), true);
+                Exports.CopyTree(dir, now);
             }
             Directory.CreateDirectory(dir);
-            int n = 0;
-            foreach (var f in Directory.GetFiles(b.Path)) { File.Copy(f, Path.Combine(dir, Path.GetFileName(f)), true); n++; }
+            int n = Exports.CopyTree(b.Path, dir);
             return "Restored " + n + " file(s) to " + dir + " from " + b.When;
         }
     }

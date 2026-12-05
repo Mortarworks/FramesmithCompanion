@@ -17,6 +17,7 @@
 // Command line (for scripts and tests):
 //   FramesmithCompanion.exe --list <Framesmith.lua> --report <out.txt>
 //   FramesmithCompanion.exe --write <Framesmith.lua> <AddOns folder> <export folder> --report <out.txt>
+//   FramesmithCompanion.exe --made-by <addon folder> --report <out.txt>   (all files, subfolders too, made by Framesmith?)
 //   FramesmithCompanion.exe --send <AddOns folder> <addon folder> --report <out.txt>
 //   FramesmithCompanion.exe --link-send <AddOns folder> <kind> [key=value ...] --report <out.txt>   (a message for Framesmith)
 //   FramesmithCompanion.exe --link-sync <AddOns folder> <Framesmith.lua> --report <out.txt>        (read Framesmith's messages, say hello)
@@ -133,6 +134,10 @@ namespace Framesmith
                     var x = Exports.Read(args[1]).FirstOrDefault(e => e.Folder == args[3]);
                     if (x == null) throw new InvalidOperationException("No export named " + args[3]);
                     report.AppendLine(Exports.Write(x, args[2]));
+                }
+                else if (args[0] == "--made-by")        // <addon folder>: are all its files (subfolders too) Framesmith's?
+                {
+                    report.AppendLine(Exports.MadeByFramesmith(args[1]) ? "framesmith" : "not framesmith");
                 }
                 else if (args[0] == "--send")
                 {
