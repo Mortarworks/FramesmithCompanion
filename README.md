@@ -22,7 +22,7 @@ It finds your WoW install by itself. If it can't, or you have more than one, poi
 | **WoW Forever** with the **Framesmith** addon | exports, errors, saved data | [Framesmith on CurseForge](https://www.curseforge.com/wow/addons/framesmith) |
 | A code editor | optional, Notepad works | [VS Code](https://code.visualstudio.com/) |
 | Git | Tools > Git only (Advanced) | [git-scm.com](https://git-scm.com/downloads/win) |
-| Node.js + Addon Mockery Forever | the Mock tab only (Advanced) | the Mock tab downloads both for you, or [nodejs.org](https://nodejs.org/en/download) and [Mockery's releases](https://github.com/generalwrex/AddonMockeryForever/releases) |
+| Node.js + Addon Mockery Forever | the Mock tab only (Advanced) | the Mock tab downloads both for you, or [nodejs.org](https://nodejs.org/en/download) and [Mockery's releases](https://github.com/Mortarworks/AddonMockeryForever/releases) |
 | Microsoft Edge WebView2 Runtime | the Mock tab's built-in preview only | Windows 10 and 11 already have it. Otherwise [Microsoft's download page](https://developer.microsoft.com/microsoft-edge/webview2/); without it the page opens in your browser instead |
 
 The companion checks all of these itself. If .NET Framework is too old it says so when it starts and offers Microsoft's download page. **About > What it uses** lists each one as found or missing, with its version and a button to get it. (With no .NET Framework 4 at all, Windows itself won't start the exe and offers the download.)
@@ -85,7 +85,7 @@ The first sections use Simple's names (Advanced calls them Build, Sync and Setti
 ### Advanced: Mock
 ![The Mock tab with the scenes preview](docs/images/advanced-mock.png)
 
-[Addon Mockery Forever](https://github.com/generalwrex/AddonMockeryForever) built in: a fake WoW Forever client that runs your addon without the game.
+[Addon Mockery Forever](https://github.com/Mortarworks/AddonMockeryForever) built in: a fake WoW Forever client that runs your addon without the game.
 - **Run test** (Ctrl+M): loads the addon, plays its test scenario (your `test\` or `tests\` folder with an `addonmock.json`, or one you pick; none = the generic fake game), and reports the problems (Lua errors, calls that aren't in Forever's API).
 - The scenes it drew show in a small preview next to the output. Click it (or **Open big**) for a big window, **In browser** for your web browser.
 - **Live page**: the fake game to click around in, shown in the same preview and a big window. It reloads when your files change, and stops when you click Stop or quit the companion.
