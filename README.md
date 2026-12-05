@@ -177,6 +177,10 @@ Code is split by part:
 
 Releases: push a `v*` tag. The workflow builds on Windows, runs the tests and attaches the exe to a GitHub release, with the notes from CHANGELOG.md.
 
+## Help and chat
+
+Questions, bugs and showing off what you made: the [Mortarworks Discord](https://discord.gg/FcyJtQF74K) (pick Framesmith when you join). Bugs can also go to [Issues](https://github.com/Mortarworks/FramesmithCompanion/issues).
+
 ## License
 
 MIT, see LICENSE.
