@@ -69,6 +69,13 @@ namespace Framesmith
             if (!Directory.Exists(System.IO.Path.Combine(addOns, "Framesmith"))) throw new InvalidOperationException("Framesmith isn't in that AddOns folder");
             var list = Load(addOns).Where(e => e.Folder != folder).ToList();
             list.Add(new Entry { Folder = folder, File = "Design.lua", Text = text, At = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds });
+            Write(addOns, list, Link.Load(addOns));
+            return "Sent " + folder + " to Framesmith. /reload in game to load it in.";
+        }
+
+        // The whole Inbox.lua: the designs, then the link block (Link.cs)
+        public static void Write(string addOns, List<Entry> list, LinkState link)
+        {
             var sb = new StringBuilder();
             sb.Append("-- Framesmith by generalwrex. Created 2026-12-02.\n");
             sb.Append("-- Read the LICENSE file before using any of this code.\n");
@@ -78,8 +85,8 @@ namespace Framesmith
             foreach (var e in list)
                 sb.Append("  { folder = " + Text.Quote(e.Folder) + ", file = " + Text.Quote(e.File) + ", at = " + e.At + ",\n    text = " + Text.Quote(e.Text) + " },\n");
             sb.Append("}\n");
+            if (link != null) sb.Append("-- The companion's half of the link (messages for Framesmith, its version). Read as data.\n").Append(Link.Render(link));
             System.IO.File.WriteAllText(PathFor(addOns), sb.ToString(), Text.Utf8);
-            return "Sent " + folder + " to Framesmith. /reload in game to load it in.";
         }
     }
 

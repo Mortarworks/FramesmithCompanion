@@ -25,8 +25,29 @@ namespace Framesmith
     public partial class Companion
     {
         // ---------------- Exports ----------------
+        // Talk to Framesmith: read what it left for us, tell it we're here (Link.cs)
+        void LinkSync()
+        {
+            if (quiet) return;
+            LinkState st;
+            List<LinkMsg> got;
+            try { got = Link.Sync(addOnsBox.Text, savedBox.Text, out st); }
+            catch (Exception ex) { Say("Couldn't talk to Framesmith: " + ex.Message); return; }
+            if (st.GameProto > Link.Proto) Say("Framesmith in game is newer than this companion. Update the companion (About tab) so they understand each other.");
+            foreach (var m in got)
+            {
+                var v = m.Get("version");
+                if (m.Kind == "hello" && v != null && Prefs.Get("linkedFramesmith", null) != v)
+                {
+                    Prefs.Set("linkedFramesmith", v);
+                    Say("Framesmith " + v + " in game is connected to the companion.");
+                }
+            }
+        }
+
         void ReloadExports()
         {
+            LinkSync();
             exportList.ItemsSource = null;
             if (!File.Exists(savedBox.Text)) { Say("No Framesmith saved data yet: save an export in game and /reload."); return; }
             List<Export> list;
@@ -60,6 +81,7 @@ namespace Framesmith
         string WriteExport(Export x)
         {
             var r = Exports.Write(x, addOnsBox.Text);
+            if (!quiet) Link.Send(addOnsBox.Text, "wrote", new Dictionary<string, object> { { "folder", x.Folder }, { "files", (double)x.Files.Count } });
             string design;
             if (x.Files.TryGetValue("Design.lua", out design)) lastHash[x.Folder] = Text.Hash(design.Replace("\r\n", "\n").Replace("\n", "\r\n"));
             ScanDesigns();

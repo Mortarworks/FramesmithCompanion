@@ -18,6 +18,8 @@
 //   FramesmithCompanion.exe --list <Framesmith.lua> --report <out.txt>
 //   FramesmithCompanion.exe --write <Framesmith.lua> <AddOns folder> <export folder> --report <out.txt>
 //   FramesmithCompanion.exe --send <AddOns folder> <addon folder> --report <out.txt>
+//   FramesmithCompanion.exe --link-send <AddOns folder> <kind> [key=value ...] --report <out.txt>   (a message for Framesmith)
+//   FramesmithCompanion.exe --link-sync <AddOns folder> <Framesmith.lua> --report <out.txt>        (read Framesmith's messages, say hello)
 //   FramesmithCompanion.exe --editors --report <out.txt>                    (code editors found on this PC)
 //   FramesmithCompanion.exe --version --report <out.txt>
 //   FramesmithCompanion.exe --compare <a> <b> --report <out.txt>            (-1, 0 or 1)
@@ -135,6 +137,23 @@ namespace Framesmith
                 else if (args[0] == "--send")
                 {
                     report.AppendLine(Inbox.Send(args[1], args[2]));
+                }
+                else if (args[0] == "--link-send")      // <AddOns folder> <kind> [key=value ...]
+                {
+                    var data = new Dictionary<string, object>();
+                    for (int i = 3; i < args.Length && !args[i].StartsWith("--"); i++)
+                    {
+                        var kv = args[i].Split(new[] { '=' }, 2);
+                        if (kv.Length == 2) data[kv[0]] = kv[1];
+                    }
+                    report.AppendLine(Link.Send(args[1], args[2], data) ? "sent" : "no Framesmith there");
+                }
+                else if (args[0] == "--link-sync")      // <AddOns folder> <Framesmith.lua>
+                {
+                    LinkState st;
+                    foreach (var m in Link.Sync(args[1], args[2], out st))
+                        report.AppendLine("got " + m.Id + " " + m.Kind + " " + string.Join(" ", m.Data.Select(kv => kv.Key + "=" + Convert.ToString(kv.Value, CultureInfo.InvariantCulture)).ToArray()));
+                    report.AppendLine("framesmith " + (st.Framesmith ?? "-") + " proto " + st.GameProto + " ack " + st.Ack + " waiting " + st.Msgs.Count);
                 }
                 else if (args[0] == "--editors")
                 {
