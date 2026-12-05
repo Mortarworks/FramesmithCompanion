@@ -17,6 +17,7 @@
 // Command line (for scripts and tests):
 //   FramesmithCompanion.exe --list <Framesmith.lua> --report <out.txt>
 //   FramesmithCompanion.exe --write <Framesmith.lua> <AddOns folder> <export folder> --report <out.txt>
+//   FramesmithCompanion.exe --preview-check --report <out.txt>   (WebView2 runtime version, or why the previews can't show)
 //   FramesmithCompanion.exe --made-by <addon folder> --report <out.txt>   (all files, subfolders too, made by Framesmith?)
 //   FramesmithCompanion.exe --send <AddOns folder> <addon folder> --report <out.txt>
 //   FramesmithCompanion.exe --link-send <AddOns folder> <kind> [key=value ...] --report <out.txt>   (a message for Framesmith)
@@ -73,6 +74,7 @@ namespace Framesmith
         [STAThread]
         public static int Main(string[] args)
         {
+            WebPreview.Hook();
             if (args.Length > 0 && args[0].StartsWith("--") && args[0] != "--updated" && args[0] != "--tray") return Cli(args);
             if (!Deps.NetOk() && !AskOldNet()) return 1;
             try { new Companion().Run(args); }
@@ -134,6 +136,11 @@ namespace Framesmith
                     var x = Exports.Read(args[1]).FirstOrDefault(e => e.Folder == args[3]);
                     if (x == null) throw new InvalidOperationException("No export named " + args[3]);
                     report.AppendLine(Exports.Write(x, args[2]));
+                }
+                else if (args[0] == "--preview-check")  // can this PC show web pages inside the companion (WebView2)?
+                {
+                    var v = WebPreview.RuntimeVersion();
+                    report.AppendLine(v != null ? "webview2 " + v : "no webview2: " + WebPreview.Why);
                 }
                 else if (args[0] == "--made-by")        // <addon folder>: are all its files (subfolders too) Framesmith's?
                 {

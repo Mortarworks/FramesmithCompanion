@@ -175,8 +175,32 @@
               <CheckBox x:Name='MockOnBuild' Content='Run the test after every build' Margin='4,0,0,6'/>
             </WrapPanel>
           </StackPanel>
-          <TextBox x:Name='MockOut' IsReadOnly='True' FontFamily='Consolas' FontSize='12' TextWrapping='NoWrap'
-                   VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Auto' Background='{StaticResource Panel}'/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width='*' MinWidth='200'/>
+              <ColumnDefinition Width='6'/>
+              <ColumnDefinition x:Name='MockPreviewCol' Width='380' MinWidth='160'/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name='MockOut' Grid.Column='0' IsReadOnly='True' FontFamily='Consolas' FontSize='12' TextWrapping='NoWrap'
+                     VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Auto' Background='{StaticResource Panel}'/>
+            <GridSplitter Grid.Column='1' Width='6' HorizontalAlignment='Stretch' Background='Transparent' ResizeBehavior='PreviousAndNext'/>
+            <DockPanel Grid.Column='2'>
+              <DockPanel DockPanel.Dock='Top' Margin='0,0,0,4'>
+                <Button x:Name='MockPreviewBrowser' DockPanel.Dock='Right' Content='In browser' Margin='6,0,0,0' Padding='8,1'
+                        ToolTip='Open this page in your web browser'/>
+                <Button x:Name='MockPreviewBig' DockPanel.Dock='Right' Content='Open big' Margin='6,0,0,0' Padding='8,1'
+                        ToolTip='The same page in a big window (or click the preview)'/>
+                <TextBlock x:Name='MockPreviewTitle' Text='Preview' VerticalAlignment='Center' TextTrimming='CharacterEllipsis' Foreground='{StaticResource Dim}'/>
+              </DockPanel>
+              <Border BorderThickness='1' BorderBrush='{StaticResource Edge}' Background='{StaticResource Panel}'>
+                <Grid>
+                  <TextBlock x:Name='MockPreviewNote' TextWrapping='Wrap' Margin='12' VerticalAlignment='Center' TextAlignment='Center'
+                             Foreground='{StaticResource Dim}' Text='Run test to see the scenes here. Click the preview to open it big.'/>
+                  <ContentControl x:Name='MockPreviewHost'/>
+                </Grid>
+              </Border>
+            </DockPanel>
+          </Grid>
         </DockPanel>
       </TabItem>
       <TabItem x:Name='ToolsTab' Header='Tools' Visibility='Collapsed'>

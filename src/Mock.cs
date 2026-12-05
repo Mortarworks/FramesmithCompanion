@@ -249,9 +249,9 @@ namespace Framesmith
             return Start(node, mockery, "\"" + addonDir.TrimEnd('\\') + "\"" + TestArg(test) + " --out \"" + ScenesPage(addonDir) + "\"");
         }
 
-        public static System.Diagnostics.ProcessStartInfo LiveRun(string node, string mockery, string addonDir, int parentPid, string test = null)
+        public static System.Diagnostics.ProcessStartInfo LiveRun(string node, string mockery, string addonDir, int parentPid, string test = null, bool open = true)
         {
-            return Start(node, mockery, "\"" + addonDir.TrimEnd('\\') + "\"" + TestArg(test) + " --live --open --parent " + parentPid);
+            return Start(node, mockery, "\"" + addonDir.TrimEnd('\\') + "\"" + TestArg(test) + " --live" + (open ? " --open" : "") + " --parent " + parentPid);
         }
 
         // Forever's API docs + Blizzard's UI code (about 27 MB the first time, then only what changed)

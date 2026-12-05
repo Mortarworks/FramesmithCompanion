@@ -55,7 +55,7 @@ namespace Framesmith
                 var dir = MockAddonDir();
                 if (dir == null) return;
                 var page = Mock.ScenesPage(dir);
-                if (File.Exists(page)) System.Diagnostics.Process.Start(page); else Say("no scenes page for " + Path.GetFileName(dir) + " yet: Run test first");
+                if (File.Exists(page)) { ShowPreview(new Uri(page).AbsoluteUri, Path.GetFileName(dir) + " scenes"); OpenBig(); } else Say("no scenes page for " + Path.GetFileName(dir) + " yet: Run test first");
             };
             Find<Button>("MockLive").Click += (s, e) => ToggleLive();
             Find<Button>("MockGet").Click += (s, e) => GetMockTools(null);
@@ -70,6 +70,7 @@ namespace Framesmith
                     }
             };
             win.Closed += (s, e) => { StopProc(mockLive); StopProc(mockProc); };
+            SetupPreview();
         }
 
         void FindMockTools()
@@ -190,6 +191,7 @@ namespace Framesmith
                 {
                     string text; lock (all) text = all.ToString();
                     int n = Mock.Problems(text);
+                    if (liveUrl == null && File.Exists(Mock.ScenesPage(addonDir))) ShowPreview(new Uri(Mock.ScenesPage(addonDir)).AbsoluteUri, name + " scenes");
                     var secs = (int)(DateTime.Now - started).TotalSeconds;
                     if (n == 0) Say("mock " + name + ": problems: 0 (" + secs + " s) - Open scenes page to look at it");
                     else if (n > 0)
@@ -212,16 +214,18 @@ namespace Framesmith
         void ToggleLive()
         {
             var btn = Find<Button>("MockLive");
-            if (mockLive != null && !mockLive.HasExited) { StopProc(mockLive); mockLive = null; btn.Content = "Live page"; Say("mock: live page stopped"); return; }
+            if (mockLive != null && !mockLive.HasExited) { StopProc(mockLive); mockLive = null; btn.Content = "Live page"; LiveStopped(); Say("mock: live page stopped"); return; }
             var dir = MockAddonDir();
             if (dir == null || quiet) return;
             if (nodeExe == null || mockeryDir == null) { GetMockTools(ToggleLive); return; }
             try
             {
-                var p = new System.Diagnostics.Process { StartInfo = Mock.LiveRun(nodeExe, mockeryDir, dir, System.Diagnostics.Process.GetCurrentProcess().Id, MockTestFolder()), EnableRaisingEvents = true };
-                p.OutputDataReceived += (s, e) => { if (e.Data != null) MockLine(e.Data); };
+                // shown in the companion's own windows when WebView2 works, else in the browser as before
+                bool inBrowser = WebPreview.RuntimeVersion() == null;
+                var p = new System.Diagnostics.Process { StartInfo = Mock.LiveRun(nodeExe, mockeryDir, dir, System.Diagnostics.Process.GetCurrentProcess().Id, MockTestFolder(), inBrowser), EnableRaisingEvents = true };
+                p.OutputDataReceived += (s, e) => { if (e.Data != null) { MockLine(e.Data); LiveLine(e.Data); } };
                 p.ErrorDataReceived += (s, e) => { if (e.Data != null) MockLine(e.Data); };
-                p.Exited += (s, e) => win.Dispatcher.BeginInvoke(new Action(() => { btn.Content = "Live page"; }));
+                p.Exited += (s, e) => win.Dispatcher.BeginInvoke(new Action(() => { btn.Content = "Live page"; LiveStopped(); }));
                 mockOut.Clear();
                 MockLine("> mock live " + Path.GetFileName(dir));
                 p.Start();
@@ -229,7 +233,7 @@ namespace Framesmith
                 p.BeginErrorReadLine();
                 mockLive = p;
                 btn.Content = "Stop live page";
-                Say("mock: live page for " + Path.GetFileName(dir) + " opening in your browser");
+                Say("mock: live page for " + Path.GetFileName(dir) + (inBrowser ? " opening in your browser" : " starting (shows in the preview and a big window)"));
             }
             catch (Exception ex) { Say("mock: error: " + ex.Message); }
         }
