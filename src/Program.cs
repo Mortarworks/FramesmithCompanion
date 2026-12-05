@@ -27,6 +27,8 @@
 //   FramesmithCompanion.exe --compare <a> <b> --report <out.txt>            (-1, 0 or 1)
 //   FramesmithCompanion.exe --release <release.json> [--addon <x.y.z>] [--companion <x.y.z>] --report <out.txt>
 //   FramesmithCompanion.exe --url-ok <url> --report <out.txt>
+//   FramesmithCompanion.exe --send-error <addon folder> <error.txt> [note] --report <out.txt>
+//       (what the Errors tab's "Send to Discord" sends; FRAMESMITH_REPORT_URL points it elsewhere for tests)
 //   FramesmithCompanion.exe --check --report <out.txt>                      (asks GitHub now, both repositories)
 //   FramesmithCompanion.exe --self-update [--target <exe>] --report <out.txt>  (fetch, download, check, swap)
 //   FramesmithCompanion.exe --verify <exe> <release.json> --report <out.txt>   (size, SHA-256, --version)
@@ -267,6 +269,17 @@ namespace Framesmith
                 else if (args[0] == "--compare")
                 {
                     report.AppendLine(Versions.Compare(args[1], args[2]).ToString(CultureInfo.InvariantCulture));
+                }
+                else if (args[0] == "--send-error")
+                {
+                    // --send-error <addon folder> <file with the error text> [note]: what "Send to Discord" sends
+                    var e = new GameError { Addon = args[1], Message = File.ReadAllText(args[2]), Count = 1 };
+                    if (!BugReport.CanSend(e)) report.AppendLine("refused: not a Mortarworks addon");
+                    else
+                    {
+                        try { report.AppendLine("sent to " + BugReport.Send(e, null, args.Length > 3 ? args[3] : null)); }
+                        catch (Exception ex) { report.AppendLine("error: " + ex.Message); }
+                    }
                 }
                 else if (args[0] == "--url-ok")
                 {

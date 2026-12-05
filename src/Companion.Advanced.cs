@@ -45,6 +45,7 @@ namespace Framesmith
             Find<Button>("ErrOpen").Click += (s, e) => OpenError();
             Find<Button>("ErrReload").Click += (s, e) => LoadErrors();
             Find<Button>("ErrCopy").Click += (s, e) => { var t = Find<TextBox>("ErrDetail").Text; if (t.Length > 0) try { Clipboard.SetText(t); } catch { } };
+            Find<Button>("ErrSend").Click += (s, e) => SendError();
 
             // ---- Tools
             toolTarget = Find<ComboBox>("ToolTarget");
@@ -183,6 +184,11 @@ namespace Framesmith
         {
             var x = errList.SelectedItem as GameError;
             var box = Find<TextBox>("ErrDetail");
+            var sendBtn = Find<Button>("ErrSend");
+            sendBtn.IsEnabled = BugReport.CanSend(x);
+            sendBtn.ToolTip = x != null && !BugReport.CanSend(x)
+                ? "Only errors from Mortarworks addons (Scrollkeeper, Tradekeeper, Bag Painter, WoWSims Gear Sync, Framesmith) go to the Mortarworks Discord. For other addons, ask their authors."
+                : "Send this error to the Mortarworks Discord (that addon's #bugs channel). You see exactly what goes first.";
             if (x == null) { box.Text = ""; return; }
             var sb = new StringBuilder();
             sb.AppendLine(x.Message);
@@ -200,6 +206,58 @@ namespace Framesmith
             if (x.File == null) { Say("this error doesn't name a file in your AddOns folder"); return; }
             if (!Editors.OpenAt(editorBox.SelectedItem as Editor, x.File, x.Line)) Say("couldn't open " + x.File + " (pick an IDE on the Build tab)");
             else Say("opened " + Path.GetFileName(x.File) + ":" + x.Line);
+        }
+
+        // "Send to Discord": show exactly what goes, take an optional note, send it in the background.
+        void SendError()
+        {
+            var x = errList.SelectedItem as GameError;
+            if (!BugReport.CanSend(x)) return;
+            var version = BugReport.AddonVersion(addOnsBox.Text, x.Addon);
+
+            var dlg = new Window
+            {
+                Title = "Send to the Mortarworks Discord", Owner = win, Width = 620, Height = 460,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.CanResizeWithGrip,
+                Background = win.Background, Foreground = win.Foreground,
+            };
+            var root = new DockPanel { Margin = new Thickness(14) };
+            var head = new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
+                Text = "This goes to #bugs for " + x.Addon + (version != null ? " " + version : "") +
+                       " on the Mortarworks Discord, where the addon's author and helpers see it. Only the text below is sent, plus how often it happened. Nothing about you or your PC.",
+            };
+            DockPanel.SetDock(head, Dock.Top);
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
+            DockPanel.SetDock(buttons, Dock.Bottom);
+            var send = new Button { Content = "Send", IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) };
+            var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 90 };
+            buttons.Children.Add(send); buttons.Children.Add(cancel);
+            var noteLabel = new TextBlock { Text = "What were you doing when it happened? (optional)", Margin = new Thickness(0, 10, 0, 4) };
+            var note = new TextBox { Height = 60, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MaxLength = 800 };
+            var bottom = new StackPanel();
+            bottom.Children.Add(noteLabel); bottom.Children.Add(note);
+            DockPanel.SetDock(bottom, Dock.Bottom);
+            var preview = new TextBox
+            {
+                Text = BugReport.Text(x), IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontFamily = new System.Windows.Media.FontFamily("Consolas"),
+                FontSize = 12, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            };
+            root.Children.Add(head); root.Children.Add(buttons); root.Children.Add(bottom); root.Children.Add(preview);
+            dlg.Content = root;
+            send.Click += (s, e) => { dlg.DialogResult = true; };
+            if (dlg.ShowDialog() != true) return;
+
+            var noteText = note.Text;
+            Say("sending the error to the Mortarworks Discord...");
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                string msg;
+                try { msg = "sent to " + BugReport.Send(x, version, noteText) + " on the Mortarworks Discord. Thanks!"; }
+                catch (Exception ex) { msg = "error: couldn't send it: " + ex.Message; }
+                win.Dispatcher.BeginInvoke(new Action(() => Say(msg)));
+            });
         }
 
         void WatchErrors()

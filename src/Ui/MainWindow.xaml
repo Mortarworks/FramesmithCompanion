@@ -129,6 +129,8 @@
           <StackPanel DockPanel.Dock='Bottom' Orientation='Horizontal' Margin='0,8,0,0'>
             <Button x:Name='ErrOpen' Content='Open at line' Style='{StaticResource Main}' ToolTip='Open the file in your IDE at the error (Enter or double-click)'/>
             <Button x:Name='ErrCopy' Content='Copy'/>
+            <Button x:Name='ErrSend' Content='Send to Discord' IsEnabled='False'
+                    ToolTip='Send this error to the Mortarworks Discord (that addon&apos;s #bugs channel). Only for Mortarworks addons, and you see exactly what goes first.'/>
             <TextBlock x:Name='ErrCount' VerticalAlignment='Center' Foreground='{StaticResource Dim}' Margin='8,0,0,0'/>
           </StackPanel>
           <TextBox x:Name='ErrDetail' DockPanel.Dock='Bottom' Height='130' Margin='0,8,0,0' IsReadOnly='True' TextWrapping='Wrap' VerticalScrollBarVisibility='Auto' FontFamily='Consolas' FontSize='12'/>

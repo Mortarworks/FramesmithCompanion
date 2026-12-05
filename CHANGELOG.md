@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.5
+
+- Errors tab: **Send to Discord** sends a saved error from one of our addons (Scrollkeeper, Tradekeeper, Bag Painter, WoWSims Gear Sync, Framesmith) to that addon's #bugs on the Mortarworks Discord. You see exactly what goes first and can add a note. Errors from other people's addons can't be sent
+
 ## 0.4.4
 
 - Mock tab shows the scenes page right beside the output, small. Click it (or Open big) for a big window, In browser opens it in your browser

@@ -81,6 +81,7 @@ The first sections use Simple's names (Advanced calls them Build, Sync and Setti
 - Lists the errors the game saved: BugGrabber/BugSack's list, plus any addon that keeps its own `errors` list in its saved data (like Framesmith). Same error counted once, newest first, filter box.
 - Each error's `Interface/AddOns/X/file.lua:123` becomes a real file and line. Double-click (or Enter) opens it in your IDE right at that line: VS Code, Cursor, Windsurf, VSCodium, Zed, Sublime and Notepad++ all jump to the line.
 - Reloads by itself when the game saves (on /reload or logout) and says how many new ones came in.
+- **Send to Discord** (our addons only): sends the selected error to that addon's #bugs on the [Mortarworks Discord](https://discord.gg/FcyJtQF74K). It shows exactly what goes (the error text and how often it happened, plus a note if you add one) before anything is sent.
 
 ### Advanced: Mock
 ![The Mock tab with the scenes preview](docs/images/advanced-mock.png)
@@ -133,6 +134,7 @@ For scripts and tests. Every one takes `--report <out.txt>` to write its result 
 | `--check` | Asks GitHub for the newest addon and companion now |
 | `--release <release.json> [--addon x.y.z] [--companion x.y.z]` | Reads a saved GitHub release answer, says what's newer |
 | `--url-ok <url>` | Says whether a download link would be allowed |
+| `--send-error <addon> <error.txt> [note]` | Sends an error the way the Errors tab's Send to Discord does |
 | `--self-update [--target <exe>]` | Checks, downloads, verifies and swaps in one go |
 | `--verify <exe> <release.json>` | Checks a downloaded exe (size, SHA-256, `--version`) |
 | `--install <new exe> [--target <exe>]` | Just the swap, no restart |
