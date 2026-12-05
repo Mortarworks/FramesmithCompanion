@@ -27,7 +27,9 @@ namespace Framesmith
     // ------------------------------------------------------------------
     public static class Prefs
     {
-        static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Framesmith Companion");
+        // FRAMESMITH_DATA (tests, screenshots) puts the settings somewhere else
+        public static readonly string Dir = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FRAMESMITH_DATA")) ? Environment.GetEnvironmentVariable("FRAMESMITH_DATA") :
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Framesmith Companion");
         static readonly string FilePath = Path.Combine(Dir, "settings.txt");
         static Dictionary<string, string> values;
 

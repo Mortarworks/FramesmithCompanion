@@ -148,16 +148,22 @@ namespace Framesmith
 
         // tests: FRAMESMITH_SHOT = a .png path. The window opens off-screen without taking focus, is
         // drawn into that picture once the update check has run, and the companion quits.
+        // FRAMESMITH_SHOT_SCREEN=1 shows it on screen for a few seconds and copies the screen instead
+        // (the Mock tab's web preview is its own window and never shows up in a drawn picture).
+        static bool ShotOnScreen { get { return Environment.GetEnvironmentVariable("FRAMESMITH_SHOT_SCREEN") == "1"; } }
+
         void Shot(string png, string tab)
         {
             if (tray != null) tray.Visible = false;
             win.ShowActivated = false;
             win.ShowInTaskbar = false;
             win.WindowStartupLocation = WindowStartupLocation.Manual;
-            win.Left = -20000; win.Top = -20000;
+            if (ShotOnScreen) { win.Left = SystemParameters.WorkArea.Left + 40; win.Top = SystemParameters.WorkArea.Top + 40; win.Topmost = true; win.ShowActivated = true; }
+            else { win.Left = -20000; win.Top = -20000; }
             if (!string.IsNullOrEmpty(tab))
                 foreach (var t in FindAll<TabItem>(win)) if ((t.Header as string) == tab || t.Name == tab) t.IsSelected = true;
             win.Show();
+            if (ShotOnScreen) { Later("shot", 7000, () => { ScreenShot(png); quitting = true; win.Close(); }); return; }
             Later("shot", 4000, () =>
             {
                 var root = (FrameworkElement)win.Content;
@@ -178,6 +184,22 @@ namespace Framesmith
                 quitting = true;
                 win.Close();
             });
+        }
+
+        void ScreenShot(string png)
+        {
+            // the window's inside (same part the drawn pictures show), in screen pixels
+            win.Activate();
+            var root = (FrameworkElement)win.Content;
+            var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(win);
+            var at = root.PointToScreen(new Point(0, 0));
+            int x = (int)at.X, y = (int)at.Y;
+            int w = (int)(root.ActualWidth * dpi.DpiScaleX), h = (int)(root.ActualHeight * dpi.DpiScaleY);
+            using (var bmp = new System.Drawing.Bitmap(w, h))
+            {
+                using (var g = System.Drawing.Graphics.FromImage(bmp)) g.CopyFromScreen(x, y, 0, 0, bmp.Size);
+                bmp.Save(png, System.Drawing.Imaging.ImageFormat.Png);
+            }
         }
 
         static IEnumerable<T> FindAll<T>(DependencyObject o) where T : DependencyObject

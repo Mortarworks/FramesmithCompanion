@@ -59,7 +59,7 @@ namespace Framesmith
                 return;
             }
             if (bigView != null) WebPreview.Go(bigView, url);
-            if (quiet || previewFailed) { note.Text = previewFailed ? NoPreview() : "(preview shows here)"; return; }
+            if ((quiet && !ShotOnScreen) || previewFailed) { note.Text = previewFailed ? NoPreview() : "(preview shows here)"; return; }
             if (smallView == null)
             {
                 smallView = WebPreview.Create(url, true, () => win.Dispatcher.BeginInvoke(new Action(OpenBig)));

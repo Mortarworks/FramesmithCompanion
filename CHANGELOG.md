@@ -5,6 +5,7 @@
 - Mock tab shows the scenes page right beside the output, small. Click it (or Open big) for a big window, In browser opens it in your browser
 - The live page shows there too, plus a big window, instead of opening your browser (if this PC can't show web pages inside the companion, it still opens your browser)
 - Uses Microsoft Edge WebView2, already part of Windows 10 and 11
+- README has pictures of every tab now, plus a getting started list
 
 ## 0.4.3
 

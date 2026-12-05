@@ -173,7 +173,7 @@ namespace Framesmith
             var name = Path.GetFileName(addonDir.TrimEnd('\\'));
             if (!File.Exists(Path.Combine(addonDir, ".git")) && !Directory.Exists(Path.Combine(addonDir, ".git")))
             {
-                var repos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Framesmith Companion", "repos");
+                var repos = Path.Combine(Prefs.Dir, "repos");
                 Directory.CreateDirectory(repos);
                 Run(git, addonDir, "init --separate-git-dir \"" + Path.Combine(repos, name + ".git") + "\"");
             }

@@ -44,7 +44,10 @@
 //   FramesmithCompanion.exe --new-addon <AddOns folder> <Name> [interface] --report <out.txt>
 //   FramesmithCompanion.exe --errors <game root> <SavedVariables folder> --report <out.txt>
 //   FramesmithCompanion.exe --git-commit <addon folder> <message> --report <out.txt>
-//   Addon Mockery Forever (FRAMESMITH_DATA moves the download folder, for tests):
+//   (FRAMESMITH_DATA moves settings, git repos and downloads somewhere else; FRAMESMITH_SHOT=<png> with
+//    FRAMESMITH_SHOT_TAB=<tab name> draws the window into a picture and quits, FRAMESMITH_SHOT_SCREEN=1 copies
+//    it from the screen instead: tests\make-shots.ps1 makes the README pictures that way)
+//   Addon Mockery Forever:
 //   FramesmithCompanion.exe --mock-find [--mine <folder>] --report <out.txt>
 //   FramesmithCompanion.exe --mock-download node|mockery --report <out.txt>  (checked against SHA-256)
 //   FramesmithCompanion.exe --mock-run <addon folder> [--node exe] [--mockery folder] --report <out.txt>
